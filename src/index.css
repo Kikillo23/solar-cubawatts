@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --cw-canvas: #F5EFE4;
+    --cw-canvas-alt: #EFE6D6;
+    --cw-surface: #FFFDF9;
+    --cw-surface-muted: #EFE6D6;
+    --cw-ink: #0B2239;
+    --cw-ink-soft: #3D566E;
+    --cw-primary: #0284C7;
+    --cw-primary-hover: #0369A1;
+    --cw-lagoon: #0EA5E9;
+    --cw-teal: #0B7A88;
+    --cw-brass: #B45309;
+    --cw-dark: #071A2C;
+    --cw-dark-surface: #0D273F;
+    --cw-sand: #EED9B7;
+    --cw-border: rgba(2, 132, 199, 0.16);
+  }
+
+  html {
+    scroll-padding-top: 76px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--cw-canvas);
+    color: var(--cw-ink);
+    letter-spacing: -0.005em;
+    overflow-x: clip;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  h3, .font-heading {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="range"]:not(:disabled) {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Tropical Sand & Caribbean Blue Architectural Micro-Textures (zero external URLs) */
+.bg-tex-coastal-paper {
+  background-color: #F5EFE4;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 15% 0%, rgba(14, 165, 233, 0.08), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 90% 100%, rgba(2, 132, 199, 0.06), transparent 65%),
+    radial-gradient(rgba(11, 34, 57, 0.045) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+.bg-tex-sand-warm {
+  background-color: #EFE6D6;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 85% 0%, rgba(14, 165, 233, 0.07), transparent 65%),
+    radial-gradient(rgba(180, 83, 9, 0.04) 1px, transparent 0);
+  background-size: 100% 100%, 24px 24px;
+}
+
+.bg-tex-blueprint {
+  background-color: #F3ECE0;
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.05) 1px, transparent 1px),
+    linear-gradient(to right, rgba(2, 132, 199, 0.095) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.095) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+}
+
+.bg-tex-abyssal {
+  background-color: #071A2C;
+  background-image:
+    radial-gradient(ellipse 85% 58% at 50% 0%, rgba(14, 165, 233, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 90% 100%, rgba(2, 132, 199, 0.14), transparent 65%),
+    linear-gradient(to right, rgba(238, 217, 183, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(238, 217, 183, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Tropical Shell-White Card Surface + Smooth Hover Lift Animation */
+.surface-card {
+  background-color: #FFFDF9;
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 18px -8px rgba(11, 34, 57, 0.07);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card:hover {
+  border-color: rgba(2, 132, 199, 0.38);
+  box-shadow: 0 14px 30px -12px rgba(2, 132, 199, 0.18);
+  transform: translateY(-2px);
+}
+
+/* Interactive Card Lift & Tactile Selection Relief System */
+.card-lift {
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -10px rgba(2, 132, 199, 0.2);
+}
+
+.tactile-select {
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 210ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+  box-shadow:
+    0 2px 6px -2px rgba(11, 34, 57, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.tactile-select:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 20px -8px rgba(2, 132, 199, 0.22),
+    0 3px 0 0 rgba(2, 132, 199, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.tactile-select:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.tactile-selected {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow:
+    0 16px 30px -12px rgba(2, 132, 199, 0.34),
+    0 4px 0 0 rgba(2, 132, 199, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.tactile-selected:hover {
+  transform: translateY(-4px) scale(1.014);
+  box-shadow:
+    0 18px 34px -12px rgba(2, 132, 199, 0.38),
+    0 4px 0 0 rgba(2, 132, 199, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.tactile-tab-dark {
+  transition:
+    transform 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.tactile-tab-dark:hover {
+  transform: translateY(-1px);
+}
+
+.tactile-tab-dark:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.tactile-selected-dark {
+  transform: translateY(-2px);
+  box-shadow:
+    0 3px 0 0 rgba(2, 132, 199, 0.55),
+    0 8px 16px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* UI/UX Progressive Editorial Text & Card Reveal Choreography */
+@keyframes tropicalCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes editorialTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes panelReliefIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reveal-visible .stagger-cards > * {
+  animation: tropicalCardIn 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-visible .stagger-cards > *:nth-child(1) { animation-delay: 0ms; }
+.reveal-visible .stagger-cards > *:nth-child(2) { animation-delay: 28ms; }
+.reveal-visible .stagger-cards > *:nth-child(3) { animation-delay: 56ms; }
+.reveal-visible .stagger-cards > *:nth-child(4) { animation-delay: 84ms; }
+.reveal-visible .stagger-cards > *:nth-child(5) { animation-delay: 112ms; }
+.reveal-visible .stagger-cards > *:nth-child(6) { animation-delay: 140ms; }
+.reveal-visible .stagger-cards > *:nth-child(7) { animation-delay: 168ms; }
+
+.reveal-visible .reveal-text-stack > *,
+.animate-text-stack > * {
+  animation: editorialTextIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-visible .reveal-text-stack > *:nth-child(1),
+.animate-text-stack > *:nth-child(1) { animation-delay: 0ms; }
+.reveal-visible .reveal-text-stack > *:nth-child(2),
+.animate-text-stack > *:nth-child(2) { animation-delay: 45ms; }
+.reveal-visible .reveal-text-stack > *:nth-child(3),
+.animate-text-stack > *:nth-child(3) { animation-delay: 90ms; }
+.reveal-visible .reveal-text-stack > *:nth-child(4),
+.animate-text-stack > *:nth-child(4) { animation-delay: 135ms; }
+.reveal-visible .reveal-text-stack > *:nth-child(5),
+.animate-text-stack > *:nth-child(5) { animation-delay: 175ms; }
+
+.animate-panel-relief {
+  animation: panelReliefIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.65),
+    0 4px 0 0 rgba(56, 189, 248, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.animate-text-swap {
+  animation: editorialTextIn 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-spec-rows > * {
+  animation: editorialTextIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-spec-rows > *:nth-child(1) { animation-delay: 20ms; }
+.stagger-spec-rows > *:nth-child(2) { animation-delay: 55ms; }
+.stagger-spec-rows > *:nth-child(3) { animation-delay: 90ms; }
+.stagger-spec-rows > *:nth-child(4) { animation-delay: 125ms; }
+.stagger-spec-rows > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-spec-rows > *:nth-child(6) { animation-delay: 195ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom hairline scrollbars for engineering tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(2, 132, 199, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 132, 199, 0.42);
+}

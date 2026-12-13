@@ -1,0 +1,6 @@
+{
+  "name": "Solar Cubawatts",
+  "description": "Calculador fotovoltaico Off-Grid y gemelo 3D interactivo para el sistema solar lastrado en la Isla de Cubagua (Estación UDO / Revolution Seaweed).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
