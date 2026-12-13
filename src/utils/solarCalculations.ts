@@ -193,12 +193,17 @@ export function calculateSystemSizing(
     const itemWh = itemNominal * effectiveHours;
 
     if (item.isPhantom) {
-      // El consumo fantasma del inversor en vacío + cargadores suma 1.080 Wh/día
-      // sin inflar la potencia nominal de carga útil AC (1.640 W base)
+      // El consumo fantasma del inversor en vacío (45 W × 24 h = 1,08 kWh/día)
+      // se integra en la potencia consumida total (3.495 W pico · 1.455 W nom.) tal como en la hoja de cálculo
       phantomNominalW += itemNominal;
       phantomDailyWh += itemWh;
+      totalNominalW += itemNominal;
+      totalPeakW += itemPeak;
       totalDailyWh += itemWh;
-      circuitBreakdown[item.circuitId].dailyWh += itemWh;
+      const cb = circuitBreakdown[item.circuitId];
+      cb.nominalW += itemNominal;
+      cb.peakW += itemPeak;
+      cb.dailyWh += itemWh;
       continue;
     }
 
@@ -563,21 +568,23 @@ export function recommendSwingEquipment(
   const dailyGenPerPanel = panelNoctKw * effectiveHsp;
 
   const rawPanelsNeeded =
-    sizing.totalDailyKwh > 0 ? Math.ceil(sizing.totalDailyKwh / dailyGenPerPanel) : 2;
-  // Bus 48V: strings de 2 paneles en serie (2S × Np)
-  const seriesCount = 2;
-  const parallelStrings = Math.max(1, Math.ceil(rawPanelsNeeded / seriesCount));
+    sizing.totalDailyKwh > 0
+      ? Math.ceil((sizing.totalDailyKwh * 1.15) / dailyGenPerPanel)
+      : 6;
+  // Bus 48V (MPPT 150 V / 100 A: hasta 3 en serie × 6 arreglos = 18 paneles -> simetría 3S × Np)
+  const seriesCount = 3;
+  const parallelStrings = Math.max(2, Math.ceil(rawPanelsNeeded / seriesCount));
   const panelCount = seriesCount * parallelStrings;
   const estimatedPvKwp = Number(((panelCount * panelOption.powerW) / 1000).toFixed(2));
   const estimatedDailyGenKwh = Number(
     (((panelCount * panelNoctW) / 1000) * effectiveHsp).toFixed(2),
   );
 
-  // Inversor según demanda nominal (4,99 kW req. -> 5 kW) y pico inductivo (×4)
+  // Inversor según demanda pico / 0,7 (3,495 / 0,7 = 4,99 kW req. -> 5 kW)
   let inv = SWING_INVERTER_CATALOG[2]; // SPI 5 kW por defecto
-  if (sizing.totalNominalW <= 1050 && sizing.totalPeakW <= 3200) {
+  if (sizing.totalNominalW <= 1050 && sizing.totalPeakW <= 3000) {
     inv = SWING_INVERTER_CATALOG[0]; // SPI 1.5 kW
-  } else if (sizing.totalNominalW <= 1500 && sizing.totalPeakW <= 3400) {
+  } else if (sizing.totalNominalW <= 1300 && sizing.totalPeakW <= 3200) {
     inv = SWING_INVERTER_CATALOG[1]; // SPI 3 kW
   } else if (sizing.totalNominalW <= 4990 && sizing.totalPeakW <= 15000) {
     inv = SWING_INVERTER_CATALOG[2]; // SPI 5 kW
@@ -587,12 +594,13 @@ export function recommendSwingEquipment(
     inv = SWING_INVERTER_CATALOG[4]; // SP 12 kW
   }
 
-  // Banco LiFePO4 48 V / 200 Ah modular (9,60 kWh por unidad · 7,68 kWh útiles @ 80% DoD -> 10 h respaldo)
-  const requiredNominalKwh = (sizing.totalDailyKwh * (10 / 24)) / 0.8; // Base 10h respaldo con margen
+  // Banco LiFePO4 48 V / 200 Ah modular (9,60 kWh por unidad · 7,68 kWh útiles @ 80% DoD -> 36 h respaldo)
+  const backupHoursTarget = PROJECT_METADATA.backupHoursTarget;
+  const requiredNominalKwh = (sizing.totalDailyKwh * (backupHoursTarget / 24)) / 0.8;
   const bat = SWING_BATTERY_CATALOG[0]; // 48 V / 200 Ah
   const batteryCount = Math.max(
     1,
-    Math.ceil(Math.max(requiredNominalKwh, sizing.totalDailyKwh * 0.75) / 9.6),
+    Math.ceil(requiredNominalKwh / 9.6),
   );
 
   const batteryNominalKwh = (batteryCount * bat.unitVoltageV * bat.unitAh) / 1000;
@@ -600,7 +608,7 @@ export function recommendSwingEquipment(
   const autonomyDays =
     sizing.totalDailyKwh > 0
       ? Number((usableBatteryKwh / sizing.totalDailyKwh).toFixed(2))
-      : 1.0;
+      : 1.5;
 
   // MPPT interno 100 A / 150 Vcs
   const mpptSafetyAmps = ((panelCount * panelNoctW) / 48) * 1.25;
@@ -627,7 +635,7 @@ export function recommendSwingEquipment(
     batteryCount * bat.unitPriceUsd +
     mppt.priceUsd;
 
-  const rationale = `Para ${sizing.totalDailyKwh.toFixed(2).replace('.', ',')} kWh/día (${sizing.totalNominalW.toLocaleString('es-VE')} W nom. · ${sizing.totalPeakW.toLocaleString('es-VE')} W pico ×4) con ${effectiveHsp.toFixed(1).replace('.', ',')} HSP y 10 h de respaldo se recomiendan ${panelCount} paneles de ${panelOption.powerW} W STC (${panelNoctW} W NOCT · ${seriesCount}S${parallelStrings}P), ${inv.label}, ${batteryCount}× batería 48 V / ${bat.unitAh} Ah y MPPT ${mppt.maxAmps} A / 150 V.`;
+  const rationale = `Para ${sizing.totalDailyKwh.toFixed(2).replace('.', ',')} kWh/día (${sizing.totalNominalW.toLocaleString('es-VE')} W nom. · ${sizing.totalPeakW.toLocaleString('es-VE')} W pico ×4) con ${effectiveHsp.toFixed(1).replace('.', ',')} HSP y ${backupHoursTarget} h de respaldo se recomiendan ${panelCount} paneles de ${panelOption.powerW} W STC (${panelNoctW} W NOCT), ${inv.label}, ${batteryCount}× batería 48 V / ${bat.unitAh} Ah (${batteryNominalKwh.toFixed(2).replace('.', ',')} kWh) y MPPT ${mppt.maxAmps} A / 150 V.`;
 
   return {
     panelId: panelOption.id,

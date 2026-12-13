@@ -109,9 +109,9 @@ export function TechnicalJustificationView({
       parameter: 'Horas de respaldo',
       valueDisplay: `${PROJECT_METADATA.backupHoursTarget}`,
       unit: 'h',
-      conditionOrFormula: 'Autonomía nocturna / contingencia',
+      conditionOrFormula: 'Autonomía >24 h (1,5 días sin electricidad)',
       justification:
-        'Cubre el tramo nocturno crítico (10 h sin sol) manteniendo nevera, enlace satelital, VHF y luminarias de seguridad.',
+        'Respaldo ampliado a 36 horas continuas para sostener la nevera 24 h (4,32 kWh/día) y toda la estación en un sitio sin red eléctrica.',
     },
     {
       group: 'pv',
@@ -130,7 +130,7 @@ export function TechnicalJustificationView({
       unit: 'V',
       conditionOrFormula: 'Tensión en punto de máxima potencia',
       justification:
-        'En configuración 2S (2 en serie) entrega 75,6 Vmp DC, operando en la zona óptima del seguidor MPPT sobre bus 48 V.',
+        'En configuración 3S (3 en serie) entrega 113,4 Vmp DC y 136,2 Voc DC (< 150 Vcs), operando en la zona de máxima eficiencia del MPPT sobre bus 48 V.',
     },
     {
       group: 'pv',
@@ -139,7 +139,7 @@ export function TechnicalJustificationView({
       unit: 'A',
       conditionOrFormula: 'Corriente en máxima potencia',
       justification:
-        'Con 2 arreglos en paralelo (2S2P) suma 28,0 A Imp (529 W = 37,8 V × 14 A por módulo).',
+        'En arreglo 3S2P (2 strings en paralelo) suma 28,0 A Imp (29,82 A Isc) y 3.174 W NOCT (66,1 A hacia el bus de 48 V < 100 A MPPT).',
     },
     {
       group: 'pv',
@@ -164,9 +164,9 @@ export function TechnicalJustificationView({
       parameter: 'Nro. de paneles instalados',
       valueDisplay: `${equipment.panelCount}`,
       unit: 'uds.',
-      conditionOrFormula: `4 × 529 W × 5 HSP = ${sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día`,
+      conditionOrFormula: `${equipment.panelCount} × ${panelNoctW} W × ${hspCubagua.toFixed(0)} HSP = ${sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día`,
       justification:
-        '4 paneles (2S2P: 2,80 kWp STC / 2,12 kW NOCT) generan 10,58 kWh/día con 5 HSP, cubriendo el 104% de los 10,18 kWh/día.',
+        `${equipment.panelCount} paneles en arreglo simétrico ${equipment.seriesCount}S${equipment.parallelStrings}P (${sizing.pvArrayKwp.toFixed(2).replace('.', ',')} kWp STC / ${sizing.pvNoctKw.toFixed(2).replace('.', ',')} kW NOCT) generan ${sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día con ${hspCubagua.toFixed(0)} HSP (${Math.round(sizing.pvCoverageRatio * 100)}% cobertura).`,
       highlight: 'result',
     },
     {
@@ -176,25 +176,25 @@ export function TechnicalJustificationView({
       unit: 'V',
       conditionOrFormula: 'Banco acoplado directo a bus 48 V',
       justification:
-        'Tensión nativa de 48 V compatible con el inversor SPI 5 kW sin desequilibrios entre módulos en serie.',
+        'Tensión nativa de 48 V compatible con el inversor SPI 5 kW sin desequilibrios entre módulos.',
     },
     {
       group: 'battery',
       parameter: 'Capacidad de batería',
       valueDisplay: `${equipment.batteryUnitAh}`,
       unit: 'Ah',
-      conditionOrFormula: `48 V × 200 Ah = ${sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh nom.`,
+      conditionOrFormula: `${equipment.batteryCount} × 48 V × 200 Ah = ${sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh nom.`,
       justification:
-        'Aporta 7,68 kWh útiles al 80% DoD (>6.000 ciclos LiFePO4), cubriendo las 10 h de respaldo nocturno.',
+        `Aporta ${sizing.batteryUsableKwh.toFixed(2).replace('.', ',')} kWh útiles al 80% DoD (>6.000 ciclos LiFePO4), cubriendo exactamente ${Math.round(sizing.backupHoursAvailable)} h de respaldo continuo.`,
     },
     {
       group: 'battery',
       parameter: 'Nro. de baterías',
       valueDisplay: `${equipment.batteryCount}`,
-      unit: 'ud.',
-      conditionOrFormula: '1 unidad modular 48 V / 200 Ah',
+      unit: equipment.batteryCount === 1 ? 'ud.' : 'uds.',
+      conditionOrFormula: `${equipment.batteryCount} unidades 48 V / 200 Ah en paralelo (1S2P)`,
       justification:
-        'Simplifica el rack IP65, cableado AWG 2/0 y monitoreo BMS integrado en un único bloque de alto desempeño marino.',
+        'Banco doble 48 V / 400 Ah (19,20 kWh nom. · 15,36 kWh útiles) que sostiene 36 h continuas (>24 h) para la nevera 24 h sin electricidad externa.',
       highlight: 'result',
     },
     {
@@ -213,7 +213,7 @@ export function TechnicalJustificationView({
       unit: 'paneles/string',
       conditionOrFormula: `⌊ ${equipment.mpptMaxVoc} V / ${activePanel.vocV.toFixed(1).replace('.', ',')} V ⌋ = ${sizing.mpptStringsSupported}`,
       justification:
-        'El límite de 150 Vcs admite hasta 3 paneles en serie por rama (136,2 Voc < 150 Vcs). El diseño base opera aún más holgado en 2S (90,8 Voc).',
+        'El límite de 150 Vcs admite hasta 3 paneles en serie por rama (136,2 Voc < 150 Vcs), exactamente lo utilizado en el arreglo 3S2P.',
     },
     {
       group: 'mppt',
@@ -229,10 +229,10 @@ export function TechnicalJustificationView({
       group: 'mppt',
       parameter: 'Paneles sobrantes fuera del controlador',
       valueDisplay: `${sizing.mpptSurplusPanels}`,
-      unit: 'paneles',
+      unit: 'paneles · 0 MPPT ext.',
       conditionOrFormula: `máx(0, ${equipment.panelCount} instalados − ${sizing.mpptTotalPanelsSupported} máx.) = ${sizing.mpptSurplusPanels}`,
       justification:
-        'Cero paneles sobrantes: los 4 paneles ocupan solo el 22% de la ventana MPPT, dejando espacio libre para ampliar hasta 14 paneles más.',
+        `Cero paneles sobrantes y 0 controladores MPPT extra: los ${equipment.panelCount} paneles ocupan solo el ${Math.round((equipment.panelCount / sizing.mpptTotalPanelsSupported) * 100)}% de la ventana MPPT, dejando espacio libre para ampliar hasta ${Math.max(0, sizing.mpptTotalPanelsSupported - equipment.panelCount)} paneles más.`,
       highlight: 'result',
     },
   ];
@@ -252,7 +252,7 @@ export function TechnicalJustificationView({
             Justificación Técnica de Dimensionamiento
           </h2>
           <p className="text-sm text-[#3D566E] mt-2 leading-relaxed">
-            Sustento analítico de la selección del inversor de 5 kW (4,99 kW req.), arreglo de 4 paneles de 700 W STC a potencia real NOCT (529 W), recurso de 5 HSP, batería LiFePO4 48 V / 200 Ah para 10 horas de respaldo y verificación del MPPT interno.
+            Sustento analítico de la selección del inversor de 5 kW (4,99 kW req.), arreglo de {equipment.panelCount} paneles de 700 W STC a potencia real NOCT (529 W), recurso de 5 HSP, {equipment.batteryCount} baterías LiFePO4 48 V / 200 Ah para 36 horas de respaldo (&gt;24 h con nevera 24 h) y verificación del MPPT interno.
           </p>
         </div>
 
@@ -278,7 +278,7 @@ export function TechnicalJustificationView({
             1 × 5 kW <span className="text-sm font-normal text-[#3D566E]">(Req. 4,99 kW)</span>
           </div>
           <p className="text-xs text-[#3D566E] leading-relaxed">
-            Bus nominal de <strong>48 V</strong>, carga solar máx. <strong>100 A</strong> y MPPT interno de <strong>150 Vcs</strong>. Cubre la potencia requerida con holgura pico de 15 kW para nevera y bomba 1/2 HP.
+            Bus nominal de <strong>48 V</strong>, carga solar máx. <strong>100 A</strong> y MPPT interno de <strong>150 Vcs</strong>. Cubre los 3.495 W pico (4,99 kW req.) con holgura pico de 15 kW (4,29×).
           </p>
         </article>
 
@@ -288,23 +288,23 @@ export function TechnicalJustificationView({
             <Sun className="w-4 h-4 text-amber-600" />
           </div>
           <div className="font-mono-data tabular-nums text-2xl font-semibold text-[#0B2239]">
-            4 × {panelNoctW} W <span className="text-sm font-normal text-[#3D566E]">({activePanel.powerW} W STC)</span>
+            {equipment.panelCount} × {panelNoctW} W <span className="text-sm font-normal text-[#3D566E]">({activePanel.powerW} W STC)</span>
           </div>
           <p className="text-xs text-[#3D566E] leading-relaxed">
-            Operando a temperatura real NOCT (Vmp 37,8 V · Imp 14 A · Voc 45,4 V · Isc 14,91 A) con <strong>{hspCubagua.toFixed(0)} HSP</strong> cosecha <strong>{sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día</strong> (104% de la demanda).
+            Operando a temperatura real NOCT (Vmp 37,8 V · Imp 14 A · Voc 45,4 V · Isc 14,91 A) con <strong>{hspCubagua.toFixed(0)} HSP</strong> cosecha <strong>{sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día</strong> ({Math.round(sizing.pvCoverageRatio * 100)}% de la demanda).
           </p>
         </article>
 
         <article className="surface-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#0284C7]">03 · Respaldo 10 Horas</span>
+            <span className="text-xs font-semibold text-[#0284C7]">03 · Respaldo {Math.round(sizing.backupHoursAvailable)} Horas (&gt;24 h)</span>
             <BatteryCharging className="w-4 h-4 text-emerald-700" />
           </div>
           <div className="font-mono-data tabular-nums text-2xl font-semibold text-[#0B2239]">
-            1 × 48 V / 200 Ah
+            {equipment.batteryCount} × 48 V / 200 Ah
           </div>
           <p className="text-xs text-[#3D566E] leading-relaxed">
-            Almacena <strong>{sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh</strong> nominales (<strong>{sizing.batteryUsableKwh.toFixed(2).replace('.', ',')} kWh</strong> útiles @ 80% DoD), asegurando las <strong>10 h de respaldo</strong> nocturno continuo con BMS integrado.
+            Almacena <strong>{sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh</strong> nominales (<strong>{sizing.batteryUsableKwh.toFixed(2).replace('.', ',')} kWh</strong> útiles @ 80% DoD), asegurando <strong>{Math.round(sizing.backupHoursAvailable)} h de respaldo</strong> continuo para la nevera 24 h.
           </p>
         </article>
 
@@ -317,7 +317,7 @@ export function TechnicalJustificationView({
             {sizing.mpptTotalPanelsSupported} máx. · {sizing.mpptSurplusPanels} sobrantes
           </div>
           <p className="text-xs text-[#3D566E] leading-relaxed">
-            <strong>{sizing.mpptParallelArraysSupported}</strong> arreglos en paralelo (100 A / 14,91 A) × <strong>{sizing.mpptStringsSupported}</strong> en serie (150 V / 45,4 V) = <strong>18 paneles</strong> admitidos frente a 4 instalados.
+            <strong>{sizing.mpptParallelArraysSupported}</strong> arreglos en paralelo (100 A / 14,91 A) × <strong>{sizing.mpptStringsSupported}</strong> en serie (150 V / 45,4 V) = <strong>18 paneles</strong> admitidos frente a {equipment.panelCount} instalados (0 MPPT ext.).
           </p>
         </article>
       </div>
@@ -343,7 +343,7 @@ export function TechnicalJustificationView({
                 { id: 'all', label: `Todos (${rows.length})` },
                 { id: 'inverter', label: 'Inversor (6)' },
                 { id: 'pv', label: 'Paneles y HSP (7)' },
-                { id: 'battery', label: 'Batería 10h (4)' },
+                { id: 'battery', label: 'Baterías 36h (4)' },
                 { id: 'mppt', label: 'Verif. MPPT (4)' },
               ] as const
             ).map((tab) => (

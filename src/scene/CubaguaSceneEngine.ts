@@ -269,7 +269,7 @@ export class CubaguaSceneEngine {
 
   // Pergola scalable panels group
   private pergolaArrayGroup!: THREE.Group;
-  private currentRenderedPanels = 4;
+  private currentRenderedPanels = 6;
   private pvPbr!: PbrTextureSet;
   private brushedMetalPbr!: PbrTextureSet;
 
@@ -2462,10 +2462,8 @@ export class CubaguaSceneEngine {
       new THREE.MeshStandardMaterial({ color: '#0284C7', roughness: 0.26 }),
     );
     const fanCoords: Array<[number, number, number, boolean]> = [
-      [1.8, 1.32, 1.05, true], // Dorms pedestal fan
-      [0.15, 1.32, 0.45, true], // Comms room pedestal fan
-      [-2.05, 1.32, 1.55, true], // Porch work pedestal fan
-      [2.1, 2.15, -1.2, false], // Cold/kitchen wall-mount fan
+      [1.8, 1.32, 1.05, true], // Dorms pedestal fan (Ventilador 1)
+      [0.15, 1.32, 0.45, true], // Comms/living room pedestal fan (Ventilador 2)
     ];
     for (const [fx, fy, fz, hasBase] of fanCoords) {
       const fanGroup = new THREE.Group();
@@ -2927,8 +2925,8 @@ export class CubaguaSceneEngine {
       }),
     );
 
-    // 4 panels = 2 rows × 2 columns (2S2P); 8 panels = 2 rows × 4 columns; etc.
-    const cols = panelCount <= 4 ? 2 : panelCount <= 8 ? 4 : panelCount <= 16 ? 4 : 6;
+    // 4 panels = 2×2; 5 panels = 3 + 2 centered on Galvalume roof (3,50 kWp); 6 panels = 3×2; 8 panels = 4×2
+    const cols = panelCount <= 4 ? 2 : panelCount <= 6 ? 3 : panelCount <= 16 ? 4 : 6;
     const rows = Math.ceil(panelCount / cols);
     const pw = 1.15;
     const ph = 2.05;
@@ -2937,19 +2935,22 @@ export class CubaguaSceneEngine {
     const totalW = cols * pw + (cols - 1) * gap;
     const totalH = rows * ph + (rows - 1) * gap;
 
-    // Extruded anodized aluminum mounting rails + AISI 316 standing-seam roof clamps seated flush on Galvalume skin (y = +0.04)
+    // Extruded anodized aluminum mounting rails + AISI 316 standing-seam roof clamps sized per row
     const clampGeo = this.trackGeo(new THREE.BoxGeometry(0.09, 0.05, 0.07));
     for (let r = 0; r < rows; r++) {
+      const panelsInRow = Math.min(cols, panelCount - r * cols);
+      if (panelsInRow <= 0) break;
+      const rowW = panelsInRow * pw + (panelsInRow - 1) * gap;
       const rz = -totalH / 2 + ph / 2 + r * (ph + gap);
       for (const railOff of [-0.55, 0.55]) {
         const rail = new THREE.Mesh(
-          this.trackGeo(new THREE.BoxGeometry(totalW + 0.26, 0.04, 0.045)),
+          this.trackGeo(new THREE.BoxGeometry(rowW + 0.26, 0.04, 0.045)),
           frameMat,
         );
         rail.position.set(0, 0.08, rz + railOff);
         this.pergolaArrayGroup.add(rail);
 
-        for (let cx = -totalW / 2; cx <= totalW / 2 + 0.01; cx += 0.8) {
+        for (let cx = -rowW / 2; cx <= rowW / 2 + 0.01; cx += 0.8) {
           const clamp = new THREE.Mesh(clampGeo, clampMat);
           clamp.position.set(cx, 0.055, rz + railOff);
           this.pergolaArrayGroup.add(clamp);
@@ -2960,9 +2961,12 @@ export class CubaguaSceneEngine {
     let placed = 0;
     const panelGeo = this.trackGeo(new THREE.BoxGeometry(pw, 0.04, ph));
     for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
+      const panelsInRow = Math.min(cols, panelCount - r * cols);
+      if (panelsInRow <= 0) break;
+      const rowW = panelsInRow * pw + (panelsInRow - 1) * gap;
+      for (let c = 0; c < panelsInRow; c++) {
         if (placed >= panelCount) break;
-        const px = -totalW / 2 + pw / 2 + c * (pw + gap);
+        const px = -rowW / 2 + pw / 2 + c * (pw + gap);
         const pz = -totalH / 2 + ph / 2 + r * (ph + gap);
         const panel = new THREE.Mesh(panelGeo, panelMat);
         panel.position.set(px, 0.12, pz);
@@ -3734,7 +3738,7 @@ export class CubaguaSceneEngine {
 
     cabGroup.add(boardGroup);
 
-    // 7. Matte-Black Steel Open Battery Rack + 1 × Modular 48V 200Ah LiFePO4 Battery
+    // 7. Matte-Black Steel 2-Tier Open Battery Rack + 2 × Modular 48V 200Ah LiFePO4 Batteries (1S2P = 19,20 kWh · 36 h respaldo)
     const rackSteelMat = this.trackMat(
       new THREE.MeshStandardMaterial({
         color: '#181B20',
@@ -3743,7 +3747,7 @@ export class CubaguaSceneEngine {
       }),
     );
     const rackW = 1.56;
-    const rackH = 0.66;
+    const rackH = 0.88;
     const rackD = 0.56;
     const rackCenterZ = -0.06;
 
@@ -3757,11 +3761,11 @@ export class CubaguaSceneEngine {
         cabGroup.add(leg);
       }
     }
-    // Top & Lower Steel Rails
-    for (const ry of [0.24, 0.8]) {
+    // Lower, Mid-Tier & Top Steel Shelf Rails (supporting 2 stacked 48 V / 200 Ah LiFePO4 units)
+    for (const ry of [0.22, 0.62, 1.02]) {
       for (const rz of [-rackD / 2 + 0.03, rackD / 2 - 0.03]) {
         const bar = new THREE.Mesh(
-          this.trackGeo(new THREE.BoxGeometry(rackW, 0.045, 0.045)),
+          this.trackGeo(new THREE.BoxGeometry(rackW, 0.04, 0.04)),
           rackSteelMat,
         );
         bar.position.set(0.0, ry, rackCenterZ + rz);
@@ -3769,7 +3773,7 @@ export class CubaguaSceneEngine {
       }
       for (const rx of [-rackW / 2 + 0.03, rackW / 2 - 0.03]) {
         const sbar = new THREE.Mesh(
-          this.trackGeo(new THREE.BoxGeometry(0.045, 0.045, rackD)),
+          this.trackGeo(new THREE.BoxGeometry(0.04, 0.04, rackD)),
           rackSteelMat,
         );
         sbar.position.set(rx, ry, rackCenterZ);
@@ -3777,7 +3781,7 @@ export class CubaguaSceneEngine {
       }
     }
 
-    // 1 × Modular 48V 200Ah (9,60 kWh) LiFePO4 Battery Unit inside rack
+    // 2 × Modular 48V 200Ah LiFePO4 Rack Units stacked in parallel (1S2P = 48 V / 400 Ah = 19,20 kWh)
     const batBodyMat = this.trackMat(
       new THREE.MeshStandardMaterial({
         color: '#1B1F24',
@@ -3804,44 +3808,80 @@ export class CubaguaSceneEngine {
     const blackTerminalMat = this.trackMat(
       new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.35 }),
     );
-
-    const bat = new THREE.Mesh(
-      this.trackGeo(new THREE.BoxGeometry(1.16, 0.44, 0.46)),
-      batBodyMat,
+    const batStatusLedMat = this.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#22C55E',
+        emissive: '#22C55E',
+        emissiveIntensity: 0.95,
+      }),
     );
-    bat.position.set(0, 0.48, rackCenterZ);
-    bat.castShadow = !this.isSoftwareGl;
-    cabGroup.add(bat);
 
-    const lid = new THREE.Mesh(
-      this.trackGeo(new THREE.BoxGeometry(1.18, 0.055, 0.47)),
-      batSilverLidMat,
-    );
-    lid.position.set(0, 0.72, rackCenterZ);
-    cabGroup.add(lid);
+    const tierYPositions = [0.41, 0.81];
+    for (const tierY of tierYPositions) {
+      const bat = new THREE.Mesh(
+        this.trackGeo(new THREE.BoxGeometry(1.18, 0.33, 0.46)),
+        batBodyMat,
+      );
+      bat.position.set(0, tierY, rackCenterZ);
+      bat.castShadow = !this.isSoftwareGl;
+      cabGroup.add(bat);
 
-    const label = new THREE.Mesh(
-      this.trackGeo(new THREE.PlaneGeometry(0.84, 0.32)),
-      batLabelMat,
-    );
-    label.position.set(0, 0.49, rackCenterZ + 0.233);
-    cabGroup.add(label);
+      const lid = new THREE.Mesh(
+        this.trackGeo(new THREE.BoxGeometry(1.2, 0.04, 0.47)),
+        batSilverLidMat,
+      );
+      lid.position.set(0, tierY + 0.18, rackCenterZ);
+      cabGroup.add(lid);
 
-    const termPos = new THREE.Mesh(
-      this.trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.05, 8)),
+      const label = new THREE.Mesh(
+        this.trackGeo(new THREE.PlaneGeometry(0.84, 0.27)),
+        batLabelMat,
+      );
+      label.position.set(0, tierY, rackCenterZ + 0.233);
+      cabGroup.add(label);
+
+      // BMS Green OK indicator LED on right face of each rack unit
+      const bmsLed = new THREE.Mesh(
+        this.trackGeo(new THREE.BoxGeometry(0.036, 0.018, 0.012)),
+        batStatusLedMat,
+      );
+      bmsLed.position.set(0.49, tierY + 0.08, rackCenterZ + 0.234);
+      cabGroup.add(bmsLed);
+
+      // Positive & Negative terminals per rack module
+      const termPos = new THREE.Mesh(
+        this.trackGeo(new THREE.CylinderGeometry(0.022, 0.022, 0.045, 8)),
+        redTerminalMat,
+      );
+      termPos.position.set(-0.46, tierY + 0.04, rackCenterZ + 0.24);
+      termPos.rotation.x = Math.PI / 2;
+      cabGroup.add(termPos);
+
+      const termNeg = new THREE.Mesh(
+        this.trackGeo(new THREE.CylinderGeometry(0.022, 0.022, 0.045, 8)),
+        blackTerminalMat,
+      );
+      termNeg.position.set(0.46, tierY - 0.06, rackCenterZ + 0.24);
+      termNeg.rotation.x = Math.PI / 2;
+      cabGroup.add(termNeg);
+    }
+
+    // Parallel 1S2P Vertical Interconnect Busbars (+48V Red left, -48V Black right) linking Unit 1 & Unit 2
+    const parBusPos = new THREE.Mesh(
+      this.trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.44, 8)),
       redTerminalMat,
     );
-    termPos.position.set(-0.34, 0.76, rackCenterZ + 0.12);
-    cabGroup.add(termPos);
+    parBusPos.position.set(-0.46, 0.65, rackCenterZ + 0.255);
+    cabGroup.add(parBusPos);
 
-    const termNeg = new THREE.Mesh(
-      this.trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.05, 8)),
+    const parBusNeg = new THREE.Mesh(
+      this.trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.44, 8)),
       blackTerminalMat,
     );
-    termNeg.position.set(0.34, 0.76, rackCenterZ + 0.12);
-    cabGroup.add(termNeg);
+    parBusNeg.position.set(0.46, 0.55, rackCenterZ + 0.255);
+    cabGroup.add(parBusNeg);
 
-    // Red & Black DC main feeder cables rising from battery rack -> DC Protection MCCB -> Raceway
+    // Red & Black DC main feeder cables rising from 2-tier battery rack -> DC Protection MCCB -> Raceway
     for (const [dx, mat] of [
       [-0.78, redTerminalMat],
       [-0.64, blackTerminalMat],
@@ -3851,14 +3891,14 @@ export class CubaguaSceneEngine {
       [0.26, blackTerminalMat],
     ] as Array<[number, THREE.MeshStandardMaterial]>) {
       const dropCable = new THREE.Mesh(
-        this.trackGeo(new THREE.CylinderGeometry(0.011, 0.011, 0.56, 6)),
+        this.trackGeo(new THREE.CylinderGeometry(0.011, 0.011, 0.42, 6)),
         mat,
       );
-      dropCable.position.set(dx, 1.04, -0.32);
+      dropCable.position.set(dx, 1.12, -0.32);
       cabGroup.add(dropCable);
     }
 
-    // Live Battery SoC Vertical Bar beside Rack
+    // Live Battery SoC Vertical Bar beside 2-Tier Rack
     this.batterySocMat = this.trackMat(
       new THREE.MeshStandardMaterial({
         color: '#10B981',
@@ -3868,10 +3908,10 @@ export class CubaguaSceneEngine {
       }),
     );
     this.batterySocBar = new THREE.Mesh(
-      this.trackGeo(new THREE.BoxGeometry(0.055, 0.76, 0.055)),
+      this.trackGeo(new THREE.BoxGeometry(0.055, 0.84, 0.055)),
       this.batterySocMat,
     );
-    this.batterySocBar.position.set(1.16, 0.56, rackCenterZ + 0.2);
+    this.batterySocBar.position.set(1.16, 0.62, rackCenterZ + 0.2);
     cabGroup.add(this.batterySocBar);
 
     // 8. COVENIN 200 Internal Copper Equipotential Ground Busbar + Green PE Conductors + External Copperweld Pit
@@ -4607,9 +4647,9 @@ export class CubaguaSceneEngine {
         pos: [7.65, yHouse + 5.55, -2.15],
         stemHeight: 1.7,
         kicker: '01 · Techo Galvalume + Inox',
-        headline: 'Paneles en Techo 2S2P',
-        specLine: '4 × 700 W STC (529 W NOCT)',
-        priceTag: '2,80 kWp · 2S2P',
+        headline: 'Paneles en Techo 3S2P',
+        specLine: '6 × 700 W STC (529 W NOCT)',
+        priceTag: '4,20 kWp · 3S2P',
         accentHex: '#00E5FF',
       },
       {
@@ -4617,9 +4657,9 @@ export class CubaguaSceneEngine {
         pos: [10.75, yCab + 3.75, 4.45],
         stemHeight: 1.05,
         kicker: '02 · Sala Técnica IP65',
-        headline: 'SPI 5 kW + Rack 48 V',
-        specLine: 'MPPT 100A · 9,60 kWh · 10h',
-        priceTag: '48 V 200Ah',
+        headline: 'SPI 5 kW + 2× Rack 48V',
+        specLine: 'MPPT 100A · 19,20 kWh · 36h',
+        priceTag: '48 V 400Ah',
         accentHex: '#38BDF8',
       },
       {
@@ -4628,7 +4668,7 @@ export class CubaguaSceneEngine {
         stemHeight: 1.85,
         kicker: '03 · Tablero 3 Circuitos',
         headline: 'Cto.1 · Cto.2 · Cto.3',
-        specLine: 'Breakers DIN + Tierra < 5 Ω',
+        specLine: 'Nevera 24 h + Tierra < 5 Ω',
         priceTag: '100% AISLADO',
         accentHex: '#FBBF24',
       },
@@ -4637,8 +4677,8 @@ export class CubaguaSceneEngine {
         pos: [-3.8, 3.05, 1.9],
         stemHeight: 1.55,
         kicker: '04 · Granja Algas y Muelle',
-        headline: '5 Parcelas + USB 10p',
-        specLine: '8 LEDs IP65 · Apoyo Comunitario',
+        headline: '5 Parcelas + USB 120 W',
+        specLine: '4 LEDs IP65 · Apoyo Comunitario',
         priceTag: 'IMPACTO SOCIAL',
         accentHex: '#34D399',
       },
@@ -5432,10 +5472,10 @@ export class CubaguaSceneEngine {
       }
     }
 
-    // Update Battery SoC Bar scale & color
+    // Update Battery SoC Bar scale & color (2-tier rack 0.84 m tall)
     const socFrac = Math.max(0.12, next.batterySocPct / 100);
     this.batterySocBar.scale.y = socFrac;
-    this.batterySocBar.position.y = 0.24 + socFrac * 0.38;
+    this.batterySocBar.position.y = 0.2 + socFrac * 0.42;
     if (next.batterySocPct > 55) {
       this.batterySocMat.color.set('#10B981');
       this.batterySocMat.emissive.set('#10B981');

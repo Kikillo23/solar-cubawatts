@@ -415,7 +415,7 @@ export function LoadCalculatorView({
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-[#FFFDF9] border border-[#0284C7]/20 text-[#0B2239] hover:bg-[#EFE6D6] cursor-pointer whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#0284C7]" />
-            Restaurar base 10,18 kWh
+            Restaurar base 10,24 kWh
           </button>
         </div>
       </div>
@@ -453,12 +453,12 @@ export function LoadCalculatorView({
         </div>
 
         <div className="surface-card p-5">
-          <div className="text-xs text-[#3D566E]">Generación 2S2P vs Banco 48 V</div>
+          <div className="text-xs text-[#3D566E]">Generación FV vs Banco 48 V</div>
           <div className="mt-1.5 font-mono-data tabular-nums text-2xl font-semibold text-[#0B2239]">
             {sizing.pvDailyGenerationKwh.toFixed(2).replace('.', ',')} kWh/día
           </div>
           <div className="mt-1 text-xs text-[#3D566E] font-mono-data tabular-nums">
-            Útil banco (80% DoD): {sizing.batteryUsableKwh.toFixed(2).replace('.', ',')} kWh ({sizing.autonomyDays.toFixed(2).replace('.', ',')} d)
+            Útil banco (80% DoD): {sizing.batteryUsableKwh.toFixed(2).replace('.', ',')} kWh ({Math.round(sizing.backupHoursAvailable)} h · {sizing.autonomyDays.toFixed(2).replace('.', ',')} d)
           </div>
         </div>
       </div>
@@ -942,7 +942,7 @@ export function LoadCalculatorView({
         <div className="px-5 py-3.5 bg-slate-50/90 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex flex-wrap items-center gap-4 font-mono-data">
             <span className={energyBalanceKwh >= 0 ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}>
-              Balance Solar (2S2P {hspCubagua.toFixed(1)} HSP):{' '}
+              Balance Solar ({equipment.panelCount} uds. · {hspCubagua.toFixed(1)} HSP):{' '}
               {energyBalanceKwh >= 0 ? '+' : ''}
               {energyBalanceKwh.toFixed(2).replace('.', ',')} kWh/día ({(sizing.pvCoverageRatio * 100).toFixed(0)}%)
             </span>
@@ -1506,7 +1506,7 @@ export function LoadCalculatorView({
                   BATERÍA (BANCO 48 V)
                 </td>
                 <td className="py-2.5 px-4 font-medium text-slate-700">Voltaje nominal</td>
-                <td className="py-2.5 px-4 font-mono-data text-[#0B2239]">48 VDC (1 × Batería LiFePO4 48 V / 200 Ah · 9,60 kWh · 10 h respaldo)</td>
+                <td className="py-2.5 px-4 font-mono-data text-[#0B2239]">48 VDC ({equipment.batteryCount} × Batería LiFePO4 48 V / 200 Ah · {sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh · {Math.round(sizing.backupHoursAvailable)} h respaldo)</td>
               </tr>
               <tr>
                 <td className="py-2.5 px-4 font-medium text-slate-700">Voltaje mínimo de arranque</td>

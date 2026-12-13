@@ -284,7 +284,7 @@ export function SolarChartsPanel({
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" />
-              Cosecha PV (2S2P) + HSP
+              Cosecha PV (3S2P · 6× 529 W NOCT) + HSP
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-0.5 bg-[#0284C7]" />

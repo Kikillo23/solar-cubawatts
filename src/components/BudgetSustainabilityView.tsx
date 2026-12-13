@@ -255,7 +255,7 @@ export function BudgetSustainabilityView({
                 : 'text-slate-600 hover:text-[#0B2239]'
             }`}
           >
-            Base: 4 × 700 W ($420 · pág. 33)
+            Base: {equipment.panelCount} × 700 W ($420 · pág. 33)
           </button>
           <button
             type="button"
@@ -266,7 +266,7 @@ export function BudgetSustainabilityView({
                 : 'text-slate-600 hover:text-[#0B2239]'
             }`}
           >
-            Alternativa: 4 × 620 W ($225 · pág. 32)
+            Alternativa: {equipment.panelCount} × 620 W ($225 · pág. 32)
           </button>
         </div>
       </header>

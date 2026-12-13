@@ -19,8 +19,8 @@ export const PROJECT_METADATA = {
   location: 'Isla de Cubagua · Nueva Esparta, Venezuela',
   coordinates: '10°49′35″N 64°11′15″O',
   hspCubagua: 5.0, // Horas Sol Pico (HSP) de diseño en Cubagua
-  backupHoursTarget: 10, // Horas de respaldo requeridas para el banco 48 V
-  requiredInverterKw: 4.99, // Potencia total requerida de inversores según hoja de cálculo
+  backupHoursTarget: 36, // 36 h de respaldo (1,5 días · garantiza >24 h continuas con nevera 24 h)
+  requiredInverterKw: 4.99, // Potencia total requerida de inversores según hoja de cálculo (3,495 / 0,7 = 4,9929 kW)
   systemEfficiency: 0.7557, // Relación NOCT/STC (529 W / 700 W = 0,7557) + margen de diseño
   stationName: 'Casa UDO / Estación Revolution Seaweed',
   team: ['David Varela', 'Aarón Ortiz', 'Anthony González', 'José López', 'Erwin Fermín'],
@@ -38,34 +38,34 @@ export const TECHNICAL_JUSTIFICATION_DATA = {
   inverterMpptMaxVcs: 150,
   inverterCount: 1,
   hsp: 5,
-  backupHours: 10,
+  backupHours: 36,
   panelPowerStcW: 700,
   panelPowerNoctW: 529,
   panelVmpNoctV: 37.8,
   panelImpNoctA: 14,
   panelVocNoctV: 45.4,
   panelIscNoctA: 14.91,
-  panelCount: 4,
+  panelCount: 6,
   batteryVoltageV: 48,
   batteryCapacityAh: 200,
-  batteryCount: 1,
+  batteryCount: 2,
   mpptParallelArraysSupported: 6, // floor(100 / 14.91) = 6
   mpptSeriesStringsCount: 3, // floor(150 / 45.4) = 3
   mpptTotalPanelsSupported: 18, // 6 * 3 = 18
-  mpptSurplusPanelsOutside: 0, // max(0, 4 - 18) = 0
+  mpptSurplusPanelsOutside: 0, // max(0, 6 - 18) = 0
 };
 
 export const CIRCUITS_META: Record<CircuitId, CircuitMeta> = {
   C1: {
     id: 'C1',
     code: 'Rama C1',
-    name: 'Neveras y Cadena de Frío',
-    shortName: 'Neveras',
+    name: 'Neveras y Cadena de Frío (24 h)',
+    shortName: 'Nevera 24 h',
     breakerAmps: 20,
     wireGaugeAwg: 'AWG 12 THHN',
     colorHex: '#06B6D4',
     description:
-      'Rama exclusiva para refrigeración con factor de arranque ×4: nevera de conservación (180 W nom. / 720 W pico).',
+      'Rama exclusiva para refrigeración continua 24 h con factor de arranque ×4: nevera de conservación (180 W nom. / 720 W pico · 4,32 kWh/día).',
   },
   C2: {
     id: 'C2',
@@ -76,7 +76,7 @@ export const CIRCUITS_META: Record<CircuitId, CircuitMeta> = {
     wireGaugeAwg: 'AWG 10 THHN',
     colorHex: '#2563EB',
     description:
-      'Rama dedicada de fuerza para trasvase hídrico desde los 3 tanques norte (400 W nom. / 1.600 W pico ×4).',
+      'Rama dedicada de fuerza para trasvase hídrico desde los 3 tanques norte (400 W nom. / 1.600 W pico ×4 · 0,40 kWh/día).',
   },
   C3: {
     id: 'C3',
@@ -87,7 +87,7 @@ export const CIRCUITS_META: Record<CircuitId, CircuitMeta> = {
     wireGaugeAwg: 'AWG 14 THHN',
     colorHex: '#F59E0B',
     description:
-      '8 luminarias LED IP65 distribuidas entre casa UDO, patio y muelle en L (120 W nom. · 1.200 Wh/día).',
+      '4 luminarias LED IP65 de 10 W distribuidas entre casa UDO, patio y muelle en L (40 W nom. · 400 Wh/día).',
   },
   C4: {
     id: 'C4',
@@ -98,7 +98,7 @@ export const CIRCUITS_META: Record<CircuitId, CircuitMeta> = {
     wireGaugeAwg: 'AWG 12 THHN',
     colorHex: '#D97706',
     description:
-      '4 ventiladores (200 W / 800 W pico), internet 24h, radio VHF, estación USB 10 puertos para pescadores/visitantes, reserva y vacío.',
+      '2 ventiladores (100 W / 400 W pico), internet 40 W (24 h), radio VHF (30 W), estación USB (120 W), reserva (500 W) y consumo fantasma (45 W).',
   },
 };
 
@@ -112,25 +112,25 @@ export const PHASES_META: Record<OperationalPhaseId, PhaseMeta> = {
     shortTitle: 'Luminarias, Tomas y Cargadores',
     circuits: ['C3', 'C4'],
     isolationRule:
-      'Agrupa iluminación LED (C3) y tomas/ventilación/cargadores USB con diferencial GFCI (C4), totalmente aislado de las neveras y la bomba de agua.',
+      'Agrupa iluminación LED (C3) y tomas/ventilación/cargadores USB con diferencial GFCI (C4), totalmente aislado de la nevera 24 h y la bomba de agua.',
     protectionSpec:
       'Breakers independientes C3 (15 A · AWG 14) + C4 (20 A + GFCI marino · AWG 12)',
     deploymentScope:
-      '8 LEDs (120 W) + 4 ventiladores (200 W) + Internet/VHF (90 W) + USB 10p (150 W) + Reserva (500 W) + vacío = 1.060 W · 7.980 Wh/día',
+      '4 LEDs (40 W) + 2 ventiladores (100 W) + Internet/VHF (70 W) + USB (120 W) + Reserva (500 W) + fantasma (45 W) = 875 W · 5,52 kWh/día',
     colorHex: '#F59E0B',
     phaseBudgetUsd: 350,
   },
   F2: {
     id: 'F2',
     code: 'Circuito 2',
-    title: 'Circuito 2 · Neveras (Cadena de Frío Autónoma)',
-    shortTitle: 'Neveras',
+    title: 'Circuito 2 · Nevera 24 h (Cadena de Frío Autónoma)',
+    shortTitle: 'Nevera 24 h',
     circuits: ['C1'],
     isolationRule:
-      'Circuito exclusivo para conservación de víveres y muestras biológicas: ninguna falla o sobrecarga en tomas, cargadores o bomba interrumpe el frío.',
+      'Circuito exclusivo para refrigeración continua 24 horas (víveres y muestras biológicas): ninguna falla o sobrecarga en tomas, cargadores o bomba interrumpe el frío.',
     protectionSpec: 'Breaker curva C 20 A · Cable AWG 12 THHN · Supresor transientes',
     deploymentScope:
-      'Nevera de conservación 180 W nom. (720 W pico ×4 · 10 h/día) = 1.800 Wh/día',
+      'Nevera de conservación 180 W nom. (720 W pico ×4 · 24 h/día) = 4,32 kWh/día',
     colorHex: '#06B6D4',
     phaseBudgetUsd: 160,
   },
@@ -141,11 +141,11 @@ export const PHASES_META: Record<OperationalPhaseId, PhaseMeta> = {
     shortTitle: 'Bomba',
     circuits: ['C2'],
     isolationRule:
-      'Alimentación separada para la bomba de agua de 1/2 HP (pico ×4 de 1.600 W), permitiendo trasvase desde los tanques sin afectar neveras ni luminarias.',
+      'Alimentación separada para la bomba de agua de 1/2 HP (pico ×4 de 1.600 W), permitiendo trasvase desde los tanques sin afectar la nevera 24 h ni las luminarias.',
     protectionSpec:
       'Breaker curva C 20 A · Cable AWG 10 THHN · Protector de arranque inductivo',
     deploymentScope:
-      'Bomba de agua 1/2 HP 400 W nom. (1.600 W pico ×4 · 1 h/día) = 400 Wh/día',
+      'Bomba de agua 1/2 HP 400 W nom. (1.600 W pico ×4 · 1 h/día) = 0,40 kWh/día',
     colorHex: '#2563EB',
     phaseBudgetUsd: 165,
   },
@@ -155,13 +155,15 @@ export const BASELINE_LOADS: LoadItem[] = [
   {
     id: 'nevera-conservacion',
     circuitId: 'C1',
-    name: 'Nevera de conservación',
+    name: 'Nevera de conservación (24 h)',
     quantity: 1,
     unitPowerW: 180,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 4,
-    hoursPerDay: 10,
+    hoursPerDay: 24,
     enabled: true,
-    notes: 'Circuito 2 · Compresor inductivo ×4 arranque (720 W pico). Conservación de víveres y muestras.',
+    notes: 'Circuito 2 · Operación continua 24 h con factor ×4 (720 W pico · 4,32 kWh/día). Cadena de frío garantizada con respaldo de 36 h.',
   },
   {
     id: 'bomba-medio-hp',
@@ -169,43 +171,51 @@ export const BASELINE_LOADS: LoadItem[] = [
     name: 'Bomba de agua 1/2 HP',
     quantity: 1,
     unitPowerW: 400,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 4,
     hoursPerDay: 1,
     enabled: true,
-    notes: 'Circuito 3 · Motor inductivo ×4 arranque (1.600 W pico). Trasvase desde los 3 tanques norte.',
+    notes: 'Circuito 3 · Motor inductivo ×4 arranque (1.600 W pico · 0,40 kWh/día). Trasvase desde los 3 tanques norte.',
   },
   {
     id: 'ventiladores',
     circuitId: 'C4',
     name: 'Ventiladores de estación',
-    quantity: 4,
+    quantity: 2,
     unitPowerW: 50,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 4,
     hoursPerDay: 10,
     enabled: true,
-    notes: 'Circuito 1 (Tomas/Vent.) · 4 unidades × 50 W = 200 W nom. | 800 W pico ×4 | 2.000 Wh/día.',
+    notes: 'Circuito 1 (Tomas/Vent.) · 2 unidades × 50 W = 100 W nom. | 400 W pico ×4 | 1,00 kWh/día.',
   },
   {
     id: 'led-casa-patio-muelle',
     circuitId: 'C3',
     name: 'Luminarias LED casa / patio / muelle',
-    quantity: 8,
-    unitPowerW: 15,
+    quantity: 4,
+    unitPowerW: 10,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 10,
     enabled: true,
-    notes: '8 puntos × 15 W = 120 W. Seguridad nocturna para estación y desembarco en muelle.',
+    notes: '4 puntos × 10 W = 40 W · 0,40 kWh/día. Iluminación nocturna de alta eficiencia para estación y muelle.',
   },
   {
     id: 'internet-enlace',
     circuitId: 'C4',
     name: 'Internet satelital / enlace',
     quantity: 1,
-    unitPowerW: 60,
+    unitPowerW: 40,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 24,
     enabled: true,
-    notes: 'Operación continua 24 h para monitoreo y coordinación logística desde Cubagua.',
+    notes: '40 W × 24 h = 0,96 kWh/día. Operación continua 24 h para monitoreo y coordinación logística desde Cubagua.',
   },
   {
     id: 'radio-vhf',
@@ -213,21 +223,25 @@ export const BASELINE_LOADS: LoadItem[] = [
     name: 'Radio de comunicaciones VHF',
     quantity: 1,
     unitPowerW: 30,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 12,
     enabled: true,
-    notes: 'Enlace con embarcaciones, pescadores y capitanía de puerto.',
+    notes: '30 W × 12 h = 0,36 kWh/día. Enlace con embarcaciones, pescadores y capitanía de puerto.',
   },
   {
     id: 'estacion-usb-10',
     circuitId: 'C4',
-    name: 'Estación USB 10 puertos (apoyo comunitario)',
+    name: 'Estación USB (apoyo comunitario)',
     quantity: 1,
-    unitPowerW: 150,
+    unitPowerW: 120,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 6,
     enabled: true,
-    notes: 'Carga simultánea para pescadores, trabajadores independientes de algas y visitantes.',
+    notes: '120 W × 6 h = 0,72 kWh/día. Carga simultánea para pescadores, cultivadores de algas y visitantes.',
   },
   {
     id: 'reserva-operativa',
@@ -235,10 +249,12 @@ export const BASELINE_LOADS: LoadItem[] = [
     name: 'Reserva operativa y herramientas',
     quantity: 1,
     unitPowerW: 500,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 2,
     enabled: true,
-    notes: 'Margen para equipos de campo, secado o carga adicional en días de abastecimiento (8 pers.).',
+    notes: '500 W × 2 h = 1,00 kWh/día. Margen para equipos de campo, secado o carga adicional en días de abastecimiento.',
   },
   {
     id: 'consumo-fantasma',
@@ -246,11 +262,13 @@ export const BASELINE_LOADS: LoadItem[] = [
     name: 'Consumo fantasma (inversor en vacío + cargadores)',
     quantity: 1,
     unitPowerW: 45,
+    demandFactor: 1,
+    voltageAc: 110,
     surgeFactor: 1,
     hoursPerDay: 24,
     enabled: true,
     isPhantom: true,
-    notes: 'Autoconsumo de reposo del inversor SPI 5 kW y fuentes standby = 1.080 Wh/día.',
+    notes: '45 W × 24 h = 1,08 kWh/día. Autoconsumo continuo del inversor SPI 5 kW y fuentes standby.',
   },
 ];
 
@@ -297,21 +315,21 @@ export const SWING_PANEL_CATALOG: PanelOption[] = [
 ];
 
 export const BASELINE_EQUIPMENT: SwingEquipmentSpec = {
-  panelCount: 4,
-  seriesCount: 2,
+  panelCount: 6,
+  seriesCount: 3,
   parallelStrings: 2,
   selectedPanelId: 'swing-700w',
   inverterModel: 'Swing Energy SPI 5 kW Off-Grid (48 V · MPPT Interno 100 A / 150 V)',
   inverterNominalW: 5000,
   inverterSurgeW: 15000,
-  inverterVoltageAc: 120,
+  inverterVoltageAc: 110,
   inverterUnitPriceUsd: 1565, // Catálogo Swing Energy pág. 29
-  batteryModel: 'Batería de Litio Rack LiFePO4 48 V / 200 Ah (9,60 kWh · 200 A BMS)',
-  batteryCount: 1,
+  batteryModel: 'Batería de Litio Rack LiFePO4 48 V / 200 Ah (9,60 kWh c/u · 200 A BMS)',
+  batteryCount: 2,
   batteryUnitVoltageV: 48,
   batteryUnitAh: 200,
   batteryDodLimit: 0.8,
-  batteryUnitPriceUsd: 2915, // Precio oficial Catálogo Swing Energy pág. 25 ($2.915)
+  batteryUnitPriceUsd: 2915, // Precio oficial Catálogo Swing Energy pág. 25 ($2.915 c/u)
   mpptModel: 'Controlador Solar MPPT 100 A / 150 V (6 arreglos × 3 strings = 18 paneles máx.)',
   mpptMaxAmps: 100,
   mpptMaxVoc: 150,
@@ -324,33 +342,33 @@ export const BASELINE_EQUIPMENT: SwingEquipmentSpec = {
 
 export const UNIFILAR_CONDUCTORS = [
   {
-    segment: 'Arreglo PV 2S2P (4× 700W STC / 529W NOCT) → Combinadora IP65',
-    voltage: '75,6 Vmp / 90,8 Voc DC (NOCT)',
-    current: '28,0 A Imp / 29,82 A Isc',
+    segment: 'Arreglo PV 3S2P (6× 700 W STC / 529 W NOCT) → Combinadora IP65',
+    voltage: '113,4 Vmp / 136,2 Voc DC (< 150 Vcs máx.)',
+    current: '28,0 A Imp / 29,82 A Isc (2 strings en paralelo)',
     conductor: 'H1Z2Z2-K 6 mm² (rojo/negro)',
-    protection: 'Fusibles gPV 20 A por string + Seccionador DC 1000V 40A + SPD DC Tipo II (1000 V)',
+    protection: '2× Fusibles gPV 20 A por string + Seccionador DC 1000V 40A + SPD DC Tipo II (1000 V)',
     standard: 'EN 50618 / IEC 62930',
   },
   {
     segment: 'Combinadora IP65 → MPPT Interno 100 A / 150 V',
-    voltage: '75,6 Vmp DC (< 150 Vcs máx.)',
-    current: '28,0 A entrada → 44,1 A NOCT / 55,1 A diseño (×1,25)',
+    voltage: '113,4 Vmp / 136,2 Voc DC (< 150 Vcs máx.)',
+    current: '28,0 A entrada → 66,1 A NOCT a bus 48 V / 82,7 A diseño (×1,25 < 100 A)',
     conductor: 'H1Z2Z2-K 10 mm² / AWG 8',
     protection: 'Breaker DC bipolar 63 A + SPD DC Tipo II (150 V) / Breaker DC 125 A salida a barra',
     standard: 'COVENIN 200 / NEC 690',
   },
   {
-    segment: 'Banco 1× LiFePO4 48 V / 200 Ah ↔ Inversor SPI 5 kW',
-    voltage: '48 V DC nominal (9,60 kWh)',
-    current: '104 A nominal / 200 A BMS máx.',
-    conductor: 'Cable flexible cobre estañado AWG 2/0',
+    segment: 'Banco 2× LiFePO4 48 V / 200 Ah (1S2P) ↔ Inversor SPI 5 kW',
+    voltage: '48 V DC nominal · 400 Ah (19,20 kWh nom. / 15,36 kWh útiles · 36 h)',
+    current: '104 A nominal / 400 A BMS paralelo máx.',
+    conductor: 'Cable flexible cobre estañado AWG 2/0 + barras paralelo',
     protection: 'Breaker DC moldeado (MCCB) 125 A – 150 A + Barra colectora cobre',
     standard: 'COVENIN 200 / UL 1741',
   },
   {
-    segment: 'Inversor SPI 5 kW → Tablero AC 120 V (3 Circuitos · 4 Ramas)',
-    voltage: '120 V AC / 60 Hz monofásico',
-    current: '13,7 A nominal / 33,2 A pico arranque',
+    segment: 'Inversor SPI 5 kW → Tablero AC 110/120 V (3 Circuitos · 4 Ramas)',
+    voltage: '110/120 V AC / 60 Hz monofásico',
+    current: '13,2 A nominal / 31,8 A pico arranque (3.495 W)',
     conductor: 'THHN cobre AWG 8 (acometida) + SPD AC Tipo II (120 V)',
     protection: 'Breaker principal 50 A + SPD AC II + GFCI 30 mA + Cto. 1 [C3(15A)+C4(20A)], Cto. 2 [C1(20A C)], Cto. 3 [C2(20A C)]',
     standard: 'COVENIN 200 Sec. 210/240',
@@ -369,26 +387,26 @@ export const INITIAL_VALIDATION_POINTS: ValidationPoint[] = [
   {
     id: 'val-1',
     indexLabel: '01',
-    title: 'Inversor 5 kW (4,99 kW req.), 10 h de respaldo y demanda de 10,18 kWh/día',
+    title: 'Inversor 5 kW (4,99 kW req.), 36 h de respaldo y nevera 24 h (10,24 kWh/día)',
     advisorFocus: 'Revisión técnica (Prof. Luis, Ricardo Mujica, Ulises Linares y Juan Rivas) + Prof. Miguelis Gil',
     engineeringCriterion:
-      'Validar la selección de 1 inversor de 5 kW (48 V · MPPT 100 A / 150 V) frente a los 4,99 kW requeridos, soportando 3.980 W de pico inductivo (×4) y 10 horas de respaldo con batería LiFePO4 48 V / 200 Ah (9,60 kWh nom. / 7,68 kWh útiles).',
-    currentMetrics: '4,99 kW req. → 5 kW elegido · 10 h respaldo · 1× 48 V / 200 Ah (9,60 kWh)',
+      'Validar la selección de 1 inversor de 5 kW (48 V · MPPT 100 A / 150 V) frente a los 4,99 kW requeridos (3,495 kW pico / 0,7), soportando nevera 24 h (4,32 kWh/día) y 36 horas de respaldo continuo (>24 h) con 2 baterías LiFePO4 48 V / 200 Ah (19,20 kWh nom. / 15,36 kWh útiles).',
+    currentMetrics: '4,99 kW req. → 5 kW elegido · 36 h respaldo · 2× 48 V / 200 Ah (19,20 kWh)',
     status: 'en_revision',
     reviewerNote:
-      'Holgura de arranque 3,77× sobre pico calculado y cobertura solar del 104% con 5 HSP.',
+      'Holgura de arranque 4,29× sobre 3.495 W pico calculados y cobertura solar del 155% con 6 paneles (3S2P) a 5 HSP.',
   },
   {
     id: 'val-2',
     indexLabel: '02',
-    title: 'Arreglo 4 × 700 W STC (529 W NOCT) y capacidad del MPPT Interno (18 paneles máx.)',
+    title: 'Arreglo 3S2P (6 × 700 W STC / 529 W NOCT) y límite MPPT Interno (18 paneles máx.)',
     advisorFocus: 'Validación eléctrica de ingeniería — Diagrama unifilar y protecciones',
     engineeringCriterion:
-      'Verificar que el controlador MPPT interno (100 A / 150 Vcs) soporta hasta 3 paneles en serie (150 / 45,4 Voc = 3) × 6 arreglos en paralelo (100 / 14,91 Isc = 6) = 18 paneles máximos. Con 4 paneles instalados (2S2P: 90,8 Voc, 29,82 A Isc), resultan 0 paneles sobrantes fuera del controlador.',
-    currentMetrics: '4 × 700 W STC (529 W NOCT) · 6 arreglos × 3 strings = 18 máx. · 0 sobrantes',
+      'Verificar que el controlador MPPT interno (100 A / 150 Vcs) soporta hasta 3 paneles en serie (150 / 45,4 Voc = 3) × 6 arreglos en paralelo (100 / 14,91 Isc = 6) = 18 paneles máximos. Por simetría de strings se instalan 6 paneles en 3S2P (113,4 Vmp / 136,2 Voc · 29,82 A Isc), con 0 sobrantes y 0 MPPT externos.',
+    currentMetrics: '6 × 700 W STC (3S2P: 136,2 Voc · 29,82 A Isc) · 18 máx. · 0 sobrantes',
     status: 'en_revision',
     reviewerNote:
-      'Vmp 75,6 V / Voc 90,8 V dentro de 150 Vcs; Isc 29,82 A muy por debajo de 100 A máx.',
+      'Generación de 15,87 kWh/día (+55% margen) para recargar el banco doble de 19,20 kWh con 66,1 A NOCT (< 100 A).',
   },
   {
     id: 'val-3',
@@ -396,23 +414,23 @@ export const INITIAL_VALIDATION_POINTS: ValidationPoint[] = [
     title: 'Renovación de techo Galvalume ABRAE y maqueta digital satelital',
     advisorFocus: 'Normativa ambiental ABRAE y rehabilitación de cubierta UDO',
     engineeringCriterion:
-      'Sustentar ante la coordinación ambiental (ABRAE) y dirección UDO la sustitución de las láminas de zinc oxidadas por una cubierta ligera Galvalume/Aluzinc con anclajes de aluminio y acero inoxidable AISI 316 sin vaciados de concreto, integrando los 4 paneles de 700 W STC sobre la casa UDO.',
-    currentMetrics: '0 m³ concreto vaciado · Techo Galvalume renovado · Acero Inox 316 + IP65',
+      'Sustentar ante la coordinación ambiental (ABRAE) y dirección UDO la sustitución de las láminas de zinc oxidadas por una cubierta ligera Galvalume/Aluzinc con anclajes de aluminio y acero inoxidable AISI 316 sin vaciados de concreto, integrando los 6 paneles de 700 W STC (3S2P) sobre la casa UDO.',
+    currentMetrics: '0 m³ concreto vaciado · Techo Galvalume renovado · 6 paneles 3S2P · AISI 316',
     status: 'en_revision',
     reviewerNote:
-      'Cubierta renovada reduce peso muerto y sella filtraciones; fijación coplanar sin perforar suelo.',
+      'Cubierta renovada reduce peso muerto y sella filtraciones; matriz simétrica 3×2 (3S2P) sin perforar suelo.',
   },
   {
     id: 'val-4',
     indexLabel: '04',
-    title: 'Arquitectura por 3 Circuitos Separados (Cto. 1 Lum/Tomas · Cto. 2 Neveras · Cto. 3 Bomba)',
+    title: 'Arquitectura por 3 Circuitos Separados (Cto. 1 Lum/Tomas · Cto. 2 Nevera 24h · Cto. 3 Bomba)',
     advisorFocus: 'Selectividad operativa y aislamiento de fallas por circuito',
     engineeringCriterion:
-      'Confirmar la separación física e independencia total en 3 Circuitos: Circuito 1 Luminarias, Tomas y Cargadores (C3 15A + C4 20A GFCI), Circuito 2 Neveras (C1 20A curva C) y Circuito 3 Bomba de Agua 1/2 HP (C2 20A curva C), evitando que picos de bomba o fallas en cargadores afecten la cadena de frío.',
-    currentMetrics: 'Cto. 1: 1.060 W (Lum/Tomas) · Cto. 2: 180 W (Neveras) · Cto. 3: 400 W (Bomba)',
+      'Confirmar la separación física e independencia total en 3 Circuitos: Circuito 1 Luminarias, Tomas y Cargadores (C3 15A + C4 20A GFCI), Circuito 2 Nevera 24 h (C1 20A curva C) y Circuito 3 Bomba de Agua 1/2 HP (C2 20A curva C), garantizando que nada interrumpa la refrigeración continua.',
+    currentMetrics: 'Cto. 1: 875 W (5,52 kWh) · Cto. 2: 180 W 24h (4,32 kWh) · Cto. 3: 400 W (0,40 kWh)',
     status: 'en_revision',
     reviewerNote:
-      'Permite aislar tomas/cargadores o la bomba 1/2 HP en mantenimiento sin apagar neveras.',
+      'Permite aislar tomas/cargadores o la bomba 1/2 HP en mantenimiento sin apagar la nevera de 24 h.',
   },
 ];
 
@@ -420,22 +438,22 @@ export const SCALABILITY_SCENARIOS: ScalabilityScenario[] = [
   {
     id: 'udo-base',
     title: 'Base: Casa UDO / Revolution Seaweed',
-    subtitle: 'Estación científica, cultivo marino y punto de apoyo costero',
+    subtitle: 'Estación científica, refrigeración 24 h y respaldo autónomo de 36 h',
     residentsRange: '4 residentes fijos · 8 día abastecimiento · 7 perros',
-    dailyEnergyKwh: 10.18,
-    nominalLoadW: 1640,
-    peakLoadW: 3980,
-    recommendedPanels620W: 4,
-    arrayTopology: '2S2P (2,80 kWp STC · 2,12 kW NOCT)',
+    dailyEnergyKwh: 10.24,
+    nominalLoadW: 1455,
+    peakLoadW: 3495,
+    recommendedPanels620W: 6,
+    arrayTopology: '3S2P (6× 700 W STC · 4,20 kWp · 3,17 kW NOCT)',
     inverterConfig: '1× 5 kW 48 V (Req. 4,99 kW)',
-    batteryBank48VCount: 1,
-    mpptConfig: '1× MPPT Interno 100 A / 150 V (4 de 18 paneles)',
-    pergolaFootprintM2: 12.5,
+    batteryBank48VCount: 2,
+    mpptConfig: '1× MPPT Interno 100 A / 150 V (6 de 18 paneles · 0 ext.)',
+    pergolaFootprintM2: 18.6,
     abraeNotes: 'Techo renovado Galvalume con fijación sin concreto; 100% desmontable bajo lineamientos ABRAE.',
     keyLoads: [
-      'Circuito 2: Nevera conservación 180 W · Circuito 3: Bomba 1/2 HP 400 W',
-      'Circuito 1: 8 LED casa/patio/muelle + 4 ventiladores',
-      'Circuito 1: Internet 24h + Radio VHF + Estación USB 10 puertos',
+      'Circuito 2: Nevera 24 h continua (180 W · 4,32 kWh/día) · Circuito 3: Bomba 1/2 HP (400 W)',
+      'Circuito 1: 4 LEDs 10 W casa/patio/muelle + 2 ventiladores 50 W',
+      'Circuito 1: Internet 40 W (24 h) + Radio VHF 30 W + Estación USB 120 W',
     ],
   },
   {
@@ -536,85 +554,85 @@ export const AI_ARCHITECTURAL_RENDERS = [
     tag: 'Vista Aérea Satelital IA',
     title: 'Emplazamiento Integral Cubagua · Estación UDO',
     caption:
-      'Muelle en L, 5 parcelas marinas con boya roja, Casa UDO con techo Galvalume y 4 paneles 700 W STC (529 W NOCT), 3 tanques norte y anillo sur.',
+      'Muelle en L, 5 parcelas marinas con boya roja, Casa UDO con techo Galvalume y 6 paneles 700 W STC en arreglo 3S2P, 3 tanques norte y anillo sur.',
   },
   {
     src: '/src/assets/images/udo_roof_solar_render_1796919345213.jpg',
-    tag: 'Cubierta Renovada 2S2P',
-    title: 'Techo Galvalume + 4 × 700 W STC (529 W NOCT) en Casa UDO',
+    tag: 'Cubierta Renovada 3S2P',
+    title: 'Techo Galvalume + 6 × 700 W STC (3S2P · 529 W NOCT) en Casa UDO',
     caption:
       'Sustitución de zinc oxidado por Aluzinc costero con rieles anodizados, tornillería AISI 316, lancha ARSH y combinadora IP65.',
   },
   {
     src: '/src/assets/images/swing_catalog_techwall_1796581563675.jpg',
     tag: 'Núcleo Swing 2026',
-    title: 'Interior Sala Técnica: SPI 5 kW + MPPT 100A/150V + 48V 200Ah',
+    title: 'Interior Sala Técnica: SPI 5 kW + MPPT 100A/150V + 2× 48V 200Ah',
     caption:
-      'Inversor SPI 5 kW (4,99 kW req.), MPPT interno 100 A / 150 V, tablero NEMA 4X y batería LiFePO4 48 V / 200 Ah (9,60 kWh · 10 h respaldo).',
+      'Inversor SPI 5 kW (4,99 kW req.), MPPT interno 100 A / 150 V, tablero NEMA 4X y 2 baterías Rack LiFePO4 48 V / 200 Ah (19,20 kWh · 36 h respaldo).',
   },
   {
     src: '/src/assets/images/breaker_3phase_render_1796919347765.jpg',
     tag: 'Tablero 3 Circuitos',
-    title: 'Tablero AC 120 V · Cto. 1 Lum/Tomas · Cto. 2 Neveras · Cto. 3 Bomba',
+    title: 'Tablero AC 110/120 V · Cto. 1 Lum/Tomas · Cto. 2 Nevera 24h · Cto. 3 Bomba',
     caption:
-      'Separación física en 3 circuitos con protecciones DIN independientes, diferencial GFCI marino, DPS y barra de tierra COVENIN 200.',
+      'Separación física en 3 circuitos con protecciones DIN independientes, diferencial GFCI marino, SPD AC II y barra de tierra COVENIN 200.',
   },
   {
     src: '/src/assets/images/cold_pump_room_render_1796919346045.jpg',
     tag: 'Circuito 2 + Circuito 3',
-    title: 'Cuarto 1 · Nevera de Conservación y Bomba 1/2 HP',
+    title: 'Cuarto 1 · Nevera 24 h (4,32 kWh) y Bomba 1/2 HP',
     caption:
-      'Nevera autónoma en Circuito 2 (180 W / 720 W pico) y bomba de trasvase 1/2 HP en Circuito 3 (400 W / 1.600 W pico) conectada a los 3 tanques.',
+      'Nevera continua 24 h en Circuito 2 (180 W / 720 W pico) y bomba de trasvase 1/2 HP en Circuito 3 (400 W / 1.600 W pico) conectada a los 3 tanques.',
   },
   {
     src: '/src/assets/images/dorms_comms_render_1796919347885.jpg',
     tag: 'Circuito 1 · Interior',
-    title: 'Cuartos 2 y 3 · Dormitorios, Ventilación y Comms VHF',
+    title: 'Cuartos 2 y 3 · Dormitorios, 2 Ventiladores y Comms VHF',
     caption:
-      'Iluminación LED cálida (C3) + 4 ventiladores, enlace satelital 24 h y radio VHF marino protegidos con GFCI en Circuito 1 (C4).',
+      'Iluminación LED eficiente (4 × 10 W · C3) + 2 ventiladores (100 W), enlace satelital 40 W (24 h) y radio VHF marino con GFCI en Circuito 1 (C4).',
   },
   {
     src: '/src/assets/images/pier_usb_seaweed_render_1796919345573.jpg',
     tag: 'Circuito 1 · Muelle y Algas',
-    title: 'Muelle en L, 3 Balizas LED y Estación USB 10 Puertos',
+    title: 'Muelle en L, Iluminación LED y Estación USB (120 W)',
     caption:
-      'Apoyo limpio para pescadores y cultivadores de Revolution Seaweed frente a las 5 parcelas marinas sin planta diésel.',
+      'Apoyo limpio para pescadores y cultivadores de Revolution Seaweed frente a las 5 parcelas marinas sin planta a combustible.',
   },
 ];
 
 export const SCENE_HOTSPOTS: Record<string, SceneHotspotInfo> = {
   pergola: {
     id: 'pergola',
-    title: 'Techo Renovado Galvalume + Arreglo Solar 2S2P',
-    subtitle: '4 × Swing Energy 700 W STC (529 W NOCT) + Materiales Galvalume + Rieles/Inox + Mano de Obra',
+    title: 'Techo Renovado Galvalume + Arreglo Solar 3S2P (6 uds.)',
+    subtitle: '6 × Swing Energy 700 W STC (529 W NOCT · 3S2P) + Materiales Galvalume + Rieles/Inox + Mano de Obra',
     cameraPreset: 'pergola',
-    phaseLabel: 'Núcleo Solar · Cubierta Renovada',
-    budgetUsd: 3410,
+    phaseLabel: 'Núcleo Solar · Cubierta 3S2P',
+    budgetUsd: 4250,
     budgetBreakdown: [
-      { item: '4 × Paneles 700 W STC / 529 W NOCT ($420 c/u)', priceUsd: 1680 },
+      { item: '6 × Paneles 700 W STC / 529 W NOCT en 3S2P ($420 c/u)', priceUsd: 2520 },
       { item: 'Materiales Techo (12 láminas Galvalume cal. 24 + correas + sellador)', priceUsd: 920 },
       { item: 'Rieles aluminio AL6005-T5 + Clamps + Tornillería Inox AISI 316', priceUsd: 290 },
-      { item: 'Mano de obra especializada techo, retiro zinc y montaje 2S2P', priceUsd: 520 },
+      { item: 'Mano de obra especializada techo, retiro zinc y montaje 3S2P', priceUsd: 520 },
     ],
     previewImageUrl: '/src/assets/images/udo_roof_solar_render_1796919345213.jpg',
     specs: [
-      { label: 'Módulos FV', value: '4 × 700 W STC (529 W NOCT · 2,80 kWp)' },
-      { label: 'Parámetros NOCT', value: 'Vmp 37,8 V · Imp 14 A · Voc 45,4 V · Isc 14,91 A' },
-      { label: 'Fijación', value: 'Rieles AL6005-T5 + Acero Inox AISI 316' },
-      { label: 'Capacidad MPPT', value: '4 de 18 paneles máx. (0 sobrantes)' },
+      { label: 'Módulos FV (3S2P)', value: '6 × 700 W STC (529 W NOCT · 4,20 kWp)' },
+      { label: 'Parámetros 3S2P', value: '113,4 Vmp / 136,2 Voc · 28,0 A Imp / 29,82 A Isc' },
+      { label: 'Generación 5 HSP', value: '15,87 kWh/día (155% vs. 10,24 kWh)' },
+      { label: 'Capacidad MPPT', value: '6 de 18 paneles máx. (0 sobrantes · 12 libres)' },
     ],
     abraeNote:
-      'Reemplaza las láminas de zinc oxidadas por una cubierta sellada ligera Galvalume con mano de obra certificada y cero vaciado de concreto en suelo ABRAE.',
+      'Reemplaza las láminas de zinc oxidadas por una cubierta sellada ligera Galvalume con matriz simétrica 3S2P (2 strings × 3 en serie) y cero concreto en suelo ABRAE.',
   },
   cabinet: {
     id: 'cabinet',
     title: 'Sala Técnica Cerrada IP65 (Puerta + Ventilación)',
-    subtitle: '1 × SPI 5 kW ($1.565) + 1 × Rack LiFePO4 48V 200Ah ($2.915) + MPPT 100A ($380) + Cables/Breakers',
+    subtitle: '1 × SPI 5 kW ($1.565) + 2 × Rack LiFePO4 48V 200Ah ($5.830) + MPPT 100A ($380) + Cables/Breakers',
     cameraPreset: 'cabinet',
-    phaseLabel: 'Núcleo Solar · Recinto Cerrado IP65',
-    budgetUsd: 6225,
+    phaseLabel: 'Núcleo Solar · Respaldo 36 h (>24 h)',
+    budgetUsd: 9140,
     budgetBreakdown: [
-      { item: '1 × Batería Rack LiFePO4 48 V / 200 Ah (Catálogo Swing pág. 25)', priceUsd: 2915 },
+      { item: '2 × Baterías Rack LiFePO4 48 V / 200 Ah ($2.915 c/u · Catálogo Swing pág. 25)', priceUsd: 5830 },
       { item: '1 × Inversor Híbrido Swing SPI 5 kW (Catálogo Swing pág. 29)', priceUsd: 1565 },
       { item: '1 × Controlador Solar MPPT 100 A / 150 V (Catálogo Swing pág. 37)', priceUsd: 380 },
       { item: 'Cables completos (Solar 6 mm² Swing $330 + THHN + AWG 2/0 + PE)', priceUsd: 620 },
@@ -624,12 +642,12 @@ export const SCENE_HOTSPOTS: Record<string, SceneHotspotInfo> = {
     previewImageUrl: '/src/assets/images/tech_room_enclosed_door_1796921019420.jpg',
     specs: [
       { label: 'Inversor elegido', value: '1 × 5 kW · 48 V (Req. 4,99 kW)' },
-      { label: 'MPPT interno', value: '100 A / 150 Vcs (6 arreglos × 3 strings = 18)' },
-      { label: 'Banco batería', value: '1 × 48 V / 200 Ah (9,60 kWh · 10 h respaldo)' },
+      { label: 'MPPT interno', value: '100 A / 150 Vcs (18 máx. · 0 ext.)' },
+      { label: 'Banco doble 1S2P', value: '2 × 48 V / 200 Ah (19,20 kWh · 36 h respaldo)' },
       { label: 'Tierra física', value: 'Barra Cu equipotencial + Copperweld < 5 Ω' },
     ],
     abraeNote:
-      'Recinto cerrado con puerta de seguridad, ventilación cruzada y barra equipotencial de cobre conectada a pozo Copperweld bajo norma COVENIN 200.',
+      'Recinto cerrado con puerta de seguridad, ventilación cruzada y banco doble 1S2P (15,36 kWh útiles @ 80% DoD) que garantiza 36 horas de respaldo continuo.',
   },
   protection: {
     id: 'protection',
@@ -645,82 +663,82 @@ export const SCENE_HOTSPOTS: Record<string, SceneHotspotInfo> = {
     ],
     previewImageUrl: '/src/assets/images/breaker_3phase_render_1796919347765.jpg',
     specs: [
-      { label: 'Protección PV Techo', value: '2× gPV 20 A + Secc. 1000V 40A + DPS II' },
-      { label: 'Breakers DC 48 V', value: 'PV IN 63A · MPPT 125A · MCCB Bat. 125A' },
-      { label: 'Breakers AC 120 V', value: 'Main 50A + GFCI 30mA + C1–C4 independientes' },
+      { label: 'Protección PV Techo', value: 'Fusibles gPV 20 A + Secc. 1000V 40A + SPD II' },
+      { label: 'Breakers DC 48 V', value: 'PV IN 63A · MPPT 125A · MCCB 125A + SPD 150V' },
+      { label: 'Breakers AC 110/120 V', value: 'Main 50A + GFCI 30mA + SPD AC + C1–C4' },
       { label: 'Cables y Tierra', value: 'H1Z2Z2-K + AWG 2/0 + THHN + Copperweld < 5 Ω' },
     ],
     abraeNote:
-      'Aterramiento equipotencial de estructura Galvalume, marco de paneles, DPS PV/AC, chasis SPI/MPPT, rack de baterías y neutro/tierra en pozos de inspección COVENIN 200.',
+      'Aterramiento equipotencial de estructura Galvalume, marco de los 6 paneles 3S2P, SPDs PV/DC/AC, chasis SPI/MPPT, rack doble de baterías y neutro/tierra COVENIN 200.',
   },
   breakerPanel: {
     id: 'breakerPanel',
-    title: 'Tablero AC 120 V · 3 Circuitos Separados',
-    subtitle: 'Main 50A + GFCI 30mA + DPS AC + Cto. 1 Lum/Tomas · Cto. 2 Neveras · Cto. 3 Bomba 1/2 HP',
+    title: 'Tablero AC 110/120 V · 3 Circuitos Separados',
+    subtitle: 'Main 50A + GFCI 30mA + SPD AC + Cto. 1 Lum/Tomas · Cto. 2 Nevera 24h · Cto. 3 Bomba 1/2 HP',
     cameraPreset: 'breakerPanel',
     phaseLabel: 'Circuitos 1, 2 y 3 (4 Ramas)',
     budgetUsd: 675,
     budgetBreakdown: [
       { item: 'Circuito 1 · Luminarias, Tomas y Cargadores (C3 15A + C4 20A GFCI)', priceUsd: 350 },
-      { item: 'Circuito 2 · Neveras (C1: Breaker 20 A curva C)', priceUsd: 160 },
+      { item: 'Circuito 2 · Nevera 24 h (C1: Breaker 20 A curva C)', priceUsd: 160 },
       { item: 'Circuito 3 · Bomba de Agua 1/2 HP (C2: Breaker 20 A curva C)', priceUsd: 165 },
     ],
     previewImageUrl: '/src/assets/images/breaker_3phase_render_1796919347765.jpg',
     specs: [
-      { label: 'Main + Seguridad', value: 'Main 50 A + GFCI 30 mA + DPS AC Tipo II' },
-      { label: 'Circuito 1 · Lum/Tomas/USB', value: 'C3 (15 A) + C4 (20 A GFCI)' },
-      { label: 'Circuito 2 · Neveras', value: 'C1 (180 W · 720 W pico · 20 A C)' },
-      { label: 'Circuito 3 · Bomba 1/2 HP', value: 'C2 (400 W · 1.600 W pico · 20 A C)' },
+      { label: 'Main + Seguridad', value: 'Main 50 A + GFCI 30 mA + SPD AC Tipo II' },
+      { label: 'Circuito 1 · Lum/Tomas/USB', value: 'C3 (15 A · 40 W) + C4 (20 A GFCI · 835 W)' },
+      { label: 'Circuito 2 · Nevera 24 h', value: 'C1 (180 W × 24 h · 720 W pico · 20 A C)' },
+      { label: 'Circuito 3 · Bomba 1/2 HP', value: 'C2 (400 W × 1 h · 1.600 W pico · 20 A C)' },
     ],
     abraeNote:
-      'Tablero NEMA 4X con palancas DIN físicas por circuito, barra de tierra de cobre conectada a la red equipotencial y aislamiento total entre ramas.',
+      'Tablero NEMA 4X con palancas DIN físicas por circuito, barra de tierra de cobre conectada a la red equipotencial y aislamiento total para la nevera 24 h.',
   },
   roomCold: {
     id: 'roomCold',
-    title: 'Cuarto 1 · Neveras (Cto. 2) y Bomba Hídrica (Cto. 3)',
-    subtitle: 'Cadena de frío para víveres/muestras + Bomba 1/2 HP desde 3 tanques norte',
+    title: 'Cuarto 1 · Nevera 24 h (Cto. 2) y Bomba Hídrica (Cto. 3)',
+    subtitle: 'Refrigeración continua 24 h (respaldo 36 h) + Bomba 1/2 HP desde 3 tanques norte',
     cameraPreset: 'roomCold',
-    phaseLabel: 'Circuito 2 (C1 Neveras) + Circuito 3 (C2 Bomba)',
+    phaseLabel: 'Circuito 2 (C1 Nevera 24 h) + Circuito 3 (C2 Bomba)',
     budgetUsd: 325,
     budgetBreakdown: [
-      { item: 'Rama AC Circuito 2 Neveras (Breaker Curva C 20 A + AWG 12 THHN)', priceUsd: 160 },
+      { item: 'Rama AC Circuito 2 Nevera 24 h (Breaker Curva C 20 A + AWG 12 THHN)', priceUsd: 160 },
       { item: 'Rama AC Circuito 3 Bomba 1/2 HP (Breaker Curva C 20 A + AWG 10 THHN)', priceUsd: 165 },
     ],
     previewImageUrl: '/src/assets/images/cold_pump_room_render_1796919346045.jpg',
     specs: [
-      { label: 'Circuito 2 · Nevera', value: '180 W nom. / 720 W pico (10 h)' },
-      { label: 'Circuito 3 · Bomba 1/2 HP', value: '400 W nom. / 1.600 W pico (1 h)' },
-      { label: 'Consumo Cto. 2 + Cto. 3', value: '1.800 Wh (Cto. 2) + 400 Wh (Cto. 3) / día' },
-      { label: 'Aislamiento', value: 'Breakers independientes Cto. 2 y Cto. 3' },
+      { label: 'Circuito 2 · Nevera 24 h', value: '180 W nom. / 720 W pico (24 h = 4,32 kWh)' },
+      { label: 'Circuito 3 · Bomba 1/2 HP', value: '400 W nom. / 1.600 W pico (1 h = 0,40 kWh)' },
+      { label: 'Consumo Cto. 2 + Cto. 3', value: '4.320 Wh (Cto. 2) + 400 Wh (Cto. 3) / día' },
+      { label: 'Aislamiento y Respaldo', value: 'Breakers independientes · 36 h autonomía banco' },
     ],
     abraeNote:
-      'La bomba 1/2 HP en Circuito 3 trasvasa agua desde los 3 tanques norte sin compartir línea ni breaker con la nevera (Circuito 2).',
+      'La refrigeración continua 24 h cuenta con circuito exclusivo Cto. 2 y respaldo de 36 h (2× LiFePO4 48 V/200 Ah) para conservar alimentos y muestras sin cortes.',
   },
   roomDorms: {
     id: 'roomDorms',
-    title: 'Cuarto 2 · Dormitorios, Luminarias y Ventilación',
-    subtitle: 'Descanso para 4 residentes fijos (8 día de abastecimiento) y patio',
+    title: 'Cuarto 2 · Dormitorios, Luminarias y 2 Ventiladores',
+    subtitle: 'Descanso optimizado para 4 residentes fijos (8 día de abastecimiento) y patio',
     cameraPreset: 'roomDorms',
-    phaseLabel: 'Circuito 1 · Luminarias (C3) y Tomas/Ventilación (C4)',
+    phaseLabel: 'Circuito 1 · Luminarias (C3) y Ventilación (C4)',
     budgetUsd: 195,
     budgetBreakdown: [
-      { item: 'Rama Circuito 1 Iluminación LED interior/patio (C3)', priceUsd: 90 },
-      { item: 'Rama Circuito 1 Ventilación y tomas dormitorios (C4 GFCI)', priceUsd: 105 },
+      { item: 'Rama Circuito 1 Iluminación LED 4×10 W (C3)', priceUsd: 90 },
+      { item: 'Rama Circuito 1 Ventilación 2×50 W y tomas dormitorios (C4 GFCI)', priceUsd: 105 },
     ],
     previewImageUrl: '/src/assets/images/dorms_comms_render_1796919347885.jpg',
     specs: [
-      { label: 'Ventiladores estación', value: '4 × 50 W = 200 W (800 W pico ×4)' },
-      { label: 'Iluminación LED C3', value: '5 puntos casa/patio + 3 muelle' },
-      { label: 'Consumo ventilación', value: '2.000 Wh/día (10 h/día)' },
-      { label: 'Confort térmico', value: 'Techo Galvalume reflectivo + ventilación' },
+      { label: 'Ventiladores estación', value: '2 × 50 W = 100 W (400 W pico ×4)' },
+      { label: 'Iluminación LED C3', value: '4 luminarias × 10 W = 40 W (0,40 kWh/d)' },
+      { label: 'Consumo ventilación', value: '1.000 Wh/día (10 h/día)' },
+      { label: 'Confort térmico', value: 'Techo Galvalume reflectivo + 2 ventiladores' },
     ],
     abraeNote:
-      'Iluminación y ventiladores/tomas operan dentro del Circuito 1 con protecciones separadas C3 (15 A) y C4 (20 A GFCI).',
+      'Iluminación eficiente (4 × 10 W) y 2 ventiladores operan en Circuito 1 con protecciones C3 (15 A) y C4 (20 A GFCI), priorizando la autonomía de 36 h.',
   },
   roomComms: {
     id: 'roomComms',
     title: 'Cuarto 3 · Sala de Monitoreo, VHF y Tomas',
-    subtitle: 'Enlace satelital 24 h, Radio VHF marino y tomas de laboratorio UDO',
+    subtitle: 'Enlace satelital 40 W (24 h), Radio VHF marino 30 W y tomas de laboratorio UDO',
     cameraPreset: 'roomComms',
     phaseLabel: 'Circuito 1 · Tomas y Cargadores (C4 GFCI)',
     budgetUsd: 155,
@@ -729,7 +747,7 @@ export const SCENE_HOTSPOTS: Record<string, SceneHotspotInfo> = {
     ],
     previewImageUrl: '/src/assets/images/dorms_comms_render_1796919347885.jpg',
     specs: [
-      { label: 'Internet satelital', value: '60 W × 24 h = 1.440 Wh/día' },
+      { label: 'Internet satelital', value: '40 W × 24 h = 960 Wh/día' },
       { label: 'Radio marino VHF', value: '30 W × 12 h = 360 Wh/día' },
       { label: 'Reserva operativa', value: '500 W × 2 h = 1.000 Wh/día' },
       { label: 'Protección tomas', value: 'Breaker 20 A + Diferencial GFCI' },
@@ -740,41 +758,41 @@ export const SCENE_HOTSPOTS: Record<string, SceneHotspotInfo> = {
   udoHouse: {
     id: 'udoHouse',
     title: 'Estación UDO / Granja Kappaphycus (Escena Satelital)',
-    subtitle: 'Techo renovado + 3 tanques norte + anillo sur + Lancha ARSH 106-23',
+    subtitle: 'Techo Galvalume 6×700W (3S2P) + Banco 2×48V 200Ah (36 h) + 3 tanques + Lancha ARSH',
     cameraPreset: 'overview',
     phaseLabel: 'Sistema Completo 3 Circuitos · Llave en Mano',
-    budgetUsd: 10440,
+    budgetUsd: 14195,
     budgetBreakdown: [
-      { item: 'Núcleo Swing Energy (4×700W + MPPT 100A + Rack 48V 200Ah + SPI 5kW)', priceUsd: 6540 },
+      { item: 'Núcleo Swing Energy (6×700W 3S2P + MPPT 100A + 2×Rack 48V 200Ah + SPI 5kW)', priceUsd: 10295 },
       { item: 'Techo Galvalume + Rieles/Inox + Mano de obra cubierta y montaje', priceUsd: 1730 },
       { item: 'Cables H1Z2Z2-K/THHN + Breakers DC/AC IP65 + Tierra COVENIN 200', priceUsd: 1365 },
-      { item: 'LEDs IP65 + Estación USB 10p + Flete Marítimo y Comisionamiento', priceUsd: 805 },
+      { item: 'LEDs IP65 + Estación USB 120 W + Flete Marítimo y Comisionamiento', priceUsd: 805 },
     ],
     previewImageUrl: '/src/assets/images/cubagua_aerial_render_1796919344734.jpg',
     specs: [
-      { label: 'Techo y mano de obra', value: 'Galvalume + rieles AL6005-T5 + instalación' },
-      { label: 'Cables y Breakers', value: 'Solar 6 mm² · AWG 2/0 · THHN · IP65 DC/AC' },
+      { label: 'Generación 3S2P', value: '6 × 700 W STC (15,87 kWh/día · 155%)' },
+      { label: 'Respaldo 36 h', value: '2 × 48 V / 200 Ah (19,20 kWh · >24 h)' },
       { label: 'Cultivo marino', value: '5 parcelas Kappaphycus alvarezii' },
-      { label: 'Inversión total', value: '$10.440 USD (Catálogo Swing Energy)' },
+      { label: 'Inversión total', value: '$14.195 USD (Catálogo Swing Energy)' },
     ],
     abraeNote:
-      'Recrea fielmente el emplazamiento costero real de Cubagua con cubierta renovada libre de óxido, mano de obra certificada y cero vaciado de concreto en suelo.',
+      'Recrea fielmente el emplazamiento costero real de Cubagua con cubierta renovada (6 paneles 3S2P), respaldo de 36 h para nevera 24 h y cero concreto en suelo.',
   },
   dock: {
     id: 'dock',
-    title: 'Muelle en L, 5 Parcelas de Algas y Estación USB 10p',
+    title: 'Muelle en L, 5 Parcelas de Algas y Estación USB (120 W)',
     subtitle: 'Iluminación nocturna (C3) y carga comunitaria para pescadores (C4) — Circuito 1',
     cameraPreset: 'dock',
     phaseLabel: 'Circuito 1 · Luminarias (C3) + Cargadores USB (C4)',
     budgetUsd: 265,
     budgetBreakdown: [
-      { item: 'Estación USB 10 puertos IP65 (150 W · Pescadores · C4)', priceUsd: 145 },
-      { item: '8 Luminarias / Balizas LED marinas IP65 (muelle en L + Casa UDO · C3)', priceUsd: 120 },
+      { item: 'Estación USB IP65 (120 W · 6 h/día · Pescadores · C4)', priceUsd: 145 },
+      { item: '4 Luminarias LED marinas IP65 10 W (Casa UDO + Muelle en L · C3)', priceUsd: 120 },
     ],
     previewImageUrl: '/src/assets/images/pier_usb_seaweed_render_1796919345573.jpg',
     specs: [
-      { label: 'Apoyo comunitario', value: 'Estación USB 10 puertos (150 W · C4)' },
-      { label: 'Seguridad muelle', value: 'Balizas LED marinas IP65 en C3 (Circuito 1)' },
+      { label: 'Apoyo comunitario', value: 'Estación USB 120 W × 6 h = 720 Wh/día (C4)' },
+      { label: 'Seguridad muelle', value: 'Luminarias LED marinas IP65 10 W en C3' },
       { label: 'Cultivo marino', value: '5 parcelas Revolution Seaweed en bahía' },
       { label: 'Energía limpia', value: '100% Off-Grid · Cero ruido/diésel' },
     ],
@@ -794,7 +812,7 @@ export const SITE_PHOTOS = [
     src: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_9.32.37_PM_9104e536.jpeg',
     title: 'Condición previa del techo UDO, lancha ARSH 106-23 y tanque azul',
     caption:
-      'Evidencia en sitio del zinc oxidado previo que se sustituye por un techo renovado Galvalume/Aluzinc para soportar el arreglo solar 2S2P.',
+      'Evidencia en sitio del zinc oxidado previo que se sustituye por un techo renovado Galvalume/Aluzinc para soportar los 6 paneles solares 700 W STC (3S2P).',
   },
   {
     src: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_9.48.37_PM_d5025954.jpeg',
@@ -808,12 +826,12 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
   {
     id: 'bom-panels',
     category: 'Generación Solar',
-    equipment: 'Panel Solar TOPCon N-Type 700 W STC (529 W NOCT · Catálogo Swing pág. 33)',
+    equipment: 'Panel Solar TOPCon N-Type 700 W STC (529 W NOCT · Arreglo 3S2P · Swing pág. 33)',
     explicitSpec:
-      '4 módulos 700 W STC (132 celdas · 2384×1303×35 mm · 37,9 kg) operando a 529 W NOCT (Vmp 37,8 V · Imp 14 A · Voc 45,4 V · Isc 14,91 A → 2,80 kWp STC / 2,12 kW NOCT). 0 sobrantes en MPPT.',
+      '6 módulos 700 W STC en arreglo simétrico 3S2P (2 strings × 3 en serie · 2384×1303×35 mm) operando a 529 W NOCT (113,4 Vmp / 136,2 Voc · 28,0 A Imp / 29,82 A Isc → 4,20 kWp STC / 3,17 kW NOCT). 0 sobrantes.',
     feedsWhat:
-      'Cosecha primaria de 10,58 kWh/día con 5 HSP de diseño en Cubagua (4 × 529 W × 5 HSP = 10,58 kWh/día), cubriendo el 104% de la demanda diaria.',
-    quantity: 4,
+      'Cosecha primaria de 15,87 kWh/día con 5 HSP de diseño en Cubagua (6 × 529 W × 5 HSP = 15,87 kWh/día), cubriendo el 155% de la demanda diaria (10,24 kWh/día) para recargar holgadamente el banco doble.',
+    quantity: 6,
     unit: 'uds.',
     unitPriceUsd: 420,
     marineProtection: 'Vidrio templado AR + caja IP68 + marco anodizado 25 años garantía.',
@@ -823,9 +841,9 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Conversión y Almacenamiento',
     equipment: 'Controlador Solar MPPT 100 A / 150 V (Catálogo Swing pág. 37)',
     explicitSpec:
-      '12/24/48 V Auto · 100 A carga máx. · 150 V FV máx. (590×425×365 mm). Soporta hasta 3 paneles/string (150/45,4 = 3) × 6 arreglos en paralelo (100/14,91 = 6) = 18 paneles máx. (14 libres).',
+      '12/24/48 V Auto · 100 A carga máx. · 150 V FV máx. (590×425×365 mm). Soporta hasta 3 paneles/string (150/45,4 = 3) × 6 arreglos en paralelo (100/14,91 = 6) = 18 paneles máx. (12 libres · 0 MPPT externos).',
     feedsWhat:
-      'Regula la energía del arreglo 2S2P (90,8 Voc · 29,82 A Isc) hacia el bus DC de 48 V protegiendo la batería LiFePO4.',
+      'Regula la energía del arreglo 3S2P (136,2 Voc < 150 Vcs · 66,1 A NOCT / 82,7 A diseño < 100 A) hacia el bus DC de 48 V protegiendo las 2 baterías LiFePO4.',
     quantity: 1,
     unit: 'ud.',
     unitPriceUsd: 380,
@@ -836,22 +854,22 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Conversión y Almacenamiento',
     equipment: 'Batería de Litio (Rack) LiFePO4 48 V / 200 Ah (Catálogo Swing pág. 25)',
     explicitSpec:
-      '1 unidad modular Rack 48 V / 200 Ah = 9,60 kWh nominales (42–54,8 V · 200 A carga / 200 A descarga · 7,68 kWh útiles al 80% DoD, >6.000 ciclos). Dimensionada para 10 horas de respaldo.',
+      '2 unidades modulares Rack 48 V / 200 Ah en paralelo (1S2P = 48 V / 400 Ah) = 19,20 kWh nominales (15,36 kWh útiles al 80% DoD, >6.000 ciclos). Dimensionadas exactamente para 36 horas de respaldo.',
     feedsWhat:
-      'Garantiza 10 horas de respaldo operativo nocturno y estabilidad para nevera, enlace satelital 24h, radio VHF, ventiladores y 8 LEDs.',
-    quantity: 1,
-    unit: 'ud.',
+      'Garantiza 36 horas continuas de autonomía (>24 h) sin electricidad externa para la nevera 24 h (4,32 kWh/día), internet 24 h, radio VHF, 2 ventiladores y 4 LEDs.',
+    quantity: 2,
+    unit: 'uds.',
     unitPriceUsd: 2915,
-    marineProtection: 'Celdas selladas LiFePO4 en rack metálico sin emisión de gases ácidos corrosivos.',
+    marineProtection: 'Celdas selladas LiFePO4 en rack metálico doble sin emisión de gases ácidos corrosivos.',
   },
   {
     id: 'bom-inverter',
     category: 'Conversión y Almacenamiento',
     equipment: 'Inversor Híbrido Swing SPI Series 5 kW (Catálogo Swing pág. 29)',
     explicitSpec:
-      '1 unidad de 5 kW elegida frente a 4,99 kW requeridos (FP 1 · 110/120V y 220/240V · 50/60 Hz). Onda senoidal pura · Rango pico 20 ms: 15.000 W vs. 3.980 W calculados (×4).',
+      '1 unidad de 5 kW elegida frente a 4,99 kW requeridos (3,495 kW / 0,7 · FP 1 · 110/120V y 220/240V · 50/60 Hz). Onda senoidal pura · Rango pico 20 ms: 15.000 W vs. 3.495 W calculados (×4).',
     feedsWhat:
-      'Energiza el tablero AC 120 V completo en 3 circuitos: Cto. 1 (8 LED + ventiladores + comms + USB 10p + reserva), Cto. 2 (nevera 180W/720W) y Cto. 3 (bomba 1/2 HP 400W/1600W).',
+      'Energiza el tablero AC 110/120 V completo en 3 circuitos: Cto. 1 (4 LED + 2 ventiladores + comms + USB 120 W + reserva), Cto. 2 (nevera 24 h 180W/720W) y Cto. 3 (bomba 1/2 HP 400W/1600W).',
     quantity: 1,
     unit: 'ud.',
     unitPriceUsd: 1565,
@@ -864,7 +882,7 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     explicitSpec:
       '12 láminas termo-reflectivas Aluzinc/Galvalume calibre 24 (6 m), correas estructurales galvanizadas/aluminio ligero, cumbrera, tapajuntas y sellador poliuretano marino sin vaciado de concreto.',
     feedsWhat:
-      'Sustituye la cubierta de zinc oxidada creando una superficie firme, fresca y estanca para instalar los 4 paneles solares 700 W STC sobre Casa UDO.',
+      'Sustituye la cubierta de zinc oxidada creando una superficie firme, fresca y estanca para instalar los 6 paneles solares 700 W STC (3S2P) sobre Casa UDO.',
     quantity: 1,
     unit: 'lote',
     unitPriceUsd: 920,
@@ -877,7 +895,7 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     explicitSpec:
       'Rieles de aluminio estructural AL6005-T5, clamps intermedios y terminales, arandelas neopreno EPDM y tornillería grado marino AISI 316.',
     feedsWhat:
-      'Fija mecánicamente los 4 paneles de 700 W sobre el techo Galvalume contra ráfagas alisias (>90 km/h) sin corrosión galvánica.',
+      'Fija mecánicamente los 6 paneles de 700 W (matriz simétrica 3S2P) sobre el techo Galvalume contra ráfagas alisias (>90 km/h) sin corrosión galvánica.',
     quantity: 1,
     unit: 'kit',
     unitPriceUsd: 290,
@@ -888,7 +906,7 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Estructura Lastrada ABRAE',
     equipment: 'Mano de Obra Especializada para Techo y Montaje Solar en Cubagua',
     explicitSpec:
-      'Cuadrilla técnica en isla (4 jornadas): desmontaje seguro del zinc oxidado, nivelación de correas, instalación de cubierta Galvalume sellada y fijación coplanar del arreglo 2S2P.',
+      'Cuadrilla técnica en isla (4 jornadas): desmontaje seguro del zinc oxidado, nivelación de correas, instalación de cubierta Galvalume sellada y fijación coplanar del arreglo 3S2P.',
     feedsWhat:
       'Garantiza un techo estructuralmente sano, nivelado e impermeabilizado antes de anclar la estructura solar sobre la estación UDO.',
     quantity: 1,
@@ -901,9 +919,9 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Protecciones y Cableado Marino',
     equipment: 'Cables Solares DC H1Z2Z2-K, Banco 48 V AWG 2/0, Cableado AC THHN y Tierra AWG 6',
     explicitSpec:
-      'Rollo cable solar H1Z2Z2-K 6 mm² negro/rojo (Catálogo Swing $330), tramo 10 mm² MPPT, cable cobre estañado AWG 2/0 + MC4, conductores THHN AWG 8/10/12/14 (3 circuitos) y AWG 6 verde PE en PVC Sch 40 UV.',
+      'Rollo cable solar H1Z2Z2-K 6 mm² negro/rojo (Catálogo Swing $330), tramo 10 mm² MPPT, cable cobre estañado AWG 2/0 + puentes paralelo 1S2P, conductores THHN AWG 8/10/12/14 (3 circuitos) y AWG 6 verde PE en PVC Sch 40 UV.',
     feedsWhat:
-      'Conecta sin caídas de tensión ni recalentamiento el arreglo del techo, la combinadora PV, el MPPT, el banco de baterías 48 V, el inversor SPI y los 4 ramales en Casa UDO y muelle.',
+      'Conecta sin caídas de tensión ni recalentamiento el arreglo 3S2P (6 paneles), la combinadora PV, el MPPT, las 2 baterías 48 V en paralelo, el inversor SPI y los 4 ramales.',
     quantity: 1,
     unit: 'lote',
     unitPriceUsd: 620,
@@ -914,9 +932,9 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Protecciones y Cableado Marino',
     equipment: 'Breakers DC/AC, Caja Combinadora PV IP65, Gabinete DC y Tablero 3 Circuitos NEMA 4X',
     explicitSpec:
-      'Combinadora PV IP65 (2× fusibles gPV 20A + seccionador 1000V 40A + DPS Tipo II); Gabinete breakers DC (63A PV, 125A MPPT, MCCB 125A baterías, DPS DC); Tablero AC NEMA 4X (Main 50A + GFCI 30mA + DPS AC + breakers DIN C1 20A C, C2 20A C, C3 15A, C4 20A).',
+      'Combinadora PV IP65 (2× fusibles gPV 20A + seccionador 1000V 40A + SPD DC Tipo II); Gabinete breakers DC (63A PV, 125A MPPT, MCCB 125A baterías, SPD DC 150V); Tablero AC NEMA 4X (Main 50A + GFCI 30mA + SPD AC + breakers DIN C1 20A C, C2 20A C, C3 15A, C4 20A).',
     feedsWhat:
-      'Protege cada etapa contra arcos DC, cortocircuitos, arranques inductivos y fugas a tierra, aislando independientemente Circuito 1, Circuito 2 (Neveras) y Circuito 3 (Bomba 1/2 HP).',
+      'Protege cada etapa contra arcos DC, cortocircuitos, arranques inductivos y fugas a tierra, aislando independientemente Circuito 1, Circuito 2 (Nevera 24 h) y Circuito 3 (Bomba 1/2 HP).',
     quantity: 1,
     unit: 'lote',
     unitPriceUsd: 580,
@@ -929,7 +947,7 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     explicitSpec:
       '2× barras Copperweld 5/8" × 2,4 m, 2× registros de inspección exteriores (Casa UDO y Sala Técnica), barra equipotencial de cobre y grampas bronce/inox 316.',
     feedsWhat:
-      'Drena descargas atmosféricas y fallas de aislamiento del techo Galvalume, marco de paneles, DPS PV/AC, gabinetes IP65 y neutro/tierra del tablero 120 V.',
+      'Drena descargas atmosféricas y fallas de aislamiento del techo Galvalume, marco de los 6 paneles 3S2P, SPDs PV/DC/AC, gabinetes IP65 y neutro/tierra del tablero AC.',
     quantity: 1,
     unit: 'sistema',
     unitPriceUsd: 165,
@@ -938,11 +956,11 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
   {
     id: 'bom-ac-field',
     category: 'Distribución AC y Logística',
-    equipment: 'Luminarias LED Marinas (8 uds.), Estación USB 10p IP65 y Puntos de Campo',
+    equipment: 'Luminarias LED Marinas (4 × 10 W), Estación USB IP65 (120 W) y Puntos de Campo',
     explicitSpec:
-      '8 luminarias/balizas LED cálidas IP65 (5 casa/patio + 3 muelle en L), módulo de carga comunitario USB 10 puertos (150 W), tomacorrientes GFCI marinos y cajas de paso estancas.',
+      '4 luminarias LED cálidas IP65 de 10 W (Casa UDO + patio + muelle en L), módulo de carga comunitario USB IP65 (120 W), tomacorrientes GFCI marinos y cajas de paso estancas.',
     feedsWhat:
-      'Ilumina la estación y el muelle en L nocturno (C3) y provee recarga limpia en puerto para pescadores y equipo Revolution Seaweed (C4).',
+      'Ilumina la estación y el muelle en L nocturno con consumo ultra-bajo (40 W · C3) y provee recarga limpia en puerto para pescadores y equipo Revolution Seaweed (120 W · C4).',
     quantity: 1,
     unit: 'lote',
     unitPriceUsd: 265,
@@ -953,9 +971,9 @@ export const BUDGET_LINE_ITEMS: BudgetLineItem[] = [
     category: 'Distribución AC y Logística',
     equipment: 'Traslado Marítimo (Lancha Margarita–Cubagua), Conexionado Eléctrico y Comisionamiento',
     explicitSpec:
-      'Flete marítimo protegido desde Margarita, tendido de cableado, armado y rotulado de breakers 3 circuitos, termografía, prueba de tierra < 5 Ω y capacitación en sitio.',
+      'Flete marítimo protegido desde Margarita, tendido de cableado, armado y rotulado de breakers 3 circuitos, paralelizado de 2 baterías 48 V, prueba de tierra < 5 Ω y capacitación en sitio.',
     feedsWhat:
-      'Asegura embarque libre de humedad, puesta en marcha certificada y operación autónoma para 4–8 residentes en Cubagua.',
+      'Asegura embarque libre de humedad, puesta en marcha certificada y operación autónoma de 36 h de respaldo para 4–8 residentes en Cubagua.',
     quantity: 1,
     unit: 'servicio',
     unitPriceUsd: 540,
@@ -986,7 +1004,7 @@ export const MARINE_RISK_MITIGATIONS: RiskMitigationItem[] = [
     coastalThreat:
       'Prohibición de vaciados de concreto invasivos o excavaciones profundas en Isla de Cubagua, sumado al deterioro previo de la cubierta metálica de la estación.',
     engineeringProof:
-      'Renovación de cubierta con láminas ligeras Aluzinc/Galvalume y montaje coplanar de los 4 paneles sobre rieles de aluminio con fijación AISI 316, logrando cero excavación y cero vaciado de concreto en suelo.',
+      'Renovación de cubierta con láminas ligeras Aluzinc/Galvalume y montaje coplanar de los 6 paneles en matriz 3S2P sobre rieles de aluminio con fijación AISI 316, logrando cero excavación y cero vaciado de concreto en suelo.',
     quantitativeMargin: '0 m³ de concreto vaciado · Techo renovado · 100% desmontable',
     longTermSustainability:
       'Protege el interior de la estación contra lluvias y salitre mientras permite desmontar o ampliar el arreglo fotovoltaico sin huella en el terreno.',
@@ -995,23 +1013,23 @@ export const MARINE_RISK_MITIGATIONS: RiskMitigationItem[] = [
     id: 'risk-inductive',
     riskDomain: 'Picos de Arranque Inductivos y Estabilidad Eléctrica',
     coastalThreat:
-      'El arranque simultáneo de nevera de conservación (180 W → 720 W), bomba de 1/2 HP (400 W → 1.600 W) y 4 ventiladores (200 W → 800 W) podría disparar inversores subdimensionados.',
+      'El arranque simultáneo de nevera 24 h (180 W → 720 W), bomba de 1/2 HP (400 W → 1.600 W) y 2 ventiladores (100 W → 400 W) podría disparar inversores subdimensionados.',
     engineeringProof:
-      'Dimensionamiento conservador con factor ×4 en cargas inductivas (3.980 W pico total) frente a un inversor SPI 5 kW capaz de entregar hasta 15.000 W pico y tablero dividido en 4 circuitos selectivos.',
-    quantitativeMargin: '3,77× margen de pico (15.000 W vs 3.980 W) · MPPT 100 A / 150 V (4 de 18 paneles)',
+      'Dimensionamiento conservador con factor ×4 en cargas inductivas (3.495 W pico total → 4,99 kW req.) frente a un inversor SPI 5 kW capaz de entregar hasta 15.000 W pico y tablero dividido en 3 circuitos selectivos.',
+    quantitativeMargin: '4,29× margen de pico (15.000 W vs 3.495 W) · MPPT 100 A / 150 V (6 de 18 paneles)',
     longTermSustainability:
-      'El controlador MPPT interno (100 A / 150 V) admite hasta 6 arreglos en paralelo de 3 paneles en serie (18 paneles en total), dejando 14 paneles de margen libre para expansión.',
+      'El controlador MPPT interno (100 A / 150 V) admite hasta 6 arreglos en paralelo de 3 paneles en serie (18 paneles en total), dejando 12 paneles de margen libre para expansión.',
   },
   {
     id: 'risk-autonomy',
-    riskDomain: 'Continuidad Off-Grid y Respaldo de 10 Horas',
+    riskDomain: 'Continuidad Off-Grid 24 h y Respaldo de 36 Horas',
     coastalThreat:
-      'Quedar sin respaldo eléctrico durante las 10 horas críticas nocturnas o en jornadas de abastecimiento (8 personas + estación USB comunitaria).',
+      'Al no existir red eléctrica en Cubagua y operar una nevera continua las 24 horas (4,32 kWh/día), un día nublado o noche larga agotaría un banco de respaldo corto.',
     engineeringProof:
-      'Generación de 10,58 kWh/día (4 × 529 W NOCT × 5 HSP) frente a 10,18 kWh/día de demanda, respaldada por batería LiFePO4 48 V / 200 Ah (9,60 kWh nominales · 7,68 kWh útiles al 80% DoD).',
-    quantitativeMargin: '104% cobertura solar diaria · 10 h respaldo garantizado · >6.000 ciclos LiFePO4',
+      'Generación de 15,87 kWh/día (6 × 529 W NOCT × 5 HSP en arreglo 3S2P) frente a 10,24 kWh/día de demanda (155% cobertura), respaldada por 2 baterías Rack LiFePO4 48 V / 200 Ah en paralelo (19,20 kWh nom. · 15,36 kWh útiles al 80% DoD = 36 h exactas).',
+    quantitativeMargin: '155% cobertura solar diaria · 36 h respaldo (>24 h) · >6.000 ciclos LiFePO4',
     longTermSustainability:
-      'Las celdas LiFePO4 operan más de 12–15 años conservando >80% de capacidad, superando por 4× la vida útil de baterías plomo-ácido en clima cálido.',
+      'Las 2 baterías LiFePO4 operan más de 12–15 años conservando >80% de capacidad y recargándose por completo en un solo día soleado gracias al excedente del arreglo 3S2P.',
   },
   {
     id: 'risk-diesel',
@@ -1019,10 +1037,10 @@ export const MARINE_RISK_MITIGATIONS: RiskMitigationItem[] = [
     coastalThreat:
       'Operar plantas a gasolina o diésel en Cubagua implica pagar $0,50/L en Margarita + flete de bidones en lancha (~$45/mes) + mantenimiento corrosivo (~$75–$85/mes), además de ruido y riesgo de derrame sobre las parcelas de Kappaphycus alvarezii.',
     engineeringProof:
-      'Sistema 100% silencioso y libre de hidrocarburos junto al cultivo marino. Ahorra ~$2.303–$2.462/año en combustible/logística y habilita mayor cosecha de Kappaphycus seca ($200–$600/t), recuperando los $10.440 USD en ~2,2 años (o ~4,4 años solo por ahorro de gasolina).',
-    quantitativeMargin: '0 derrames sobre Kappaphycus · ~$2.462/año ahorrados vs. gasolina Margarita',
+      'Sistema 100% silencioso y libre de hidrocarburos junto al cultivo marino. Ahorra ~$2.308–$2.468/año en combustible/logística y habilita mayor cosecha de Kappaphycus seca ($200–$600/t), recuperando los $14.195 USD en ~3,0 años (o ~2,4 años exportando directo).',
+    quantitativeMargin: '0 derrames sobre Kappaphycus · ~$2.468/año ahorrados vs. gasolina Margarita',
     longTermSustainability:
-      'Hasta +$37.000 USD de beneficio neto proyectado a 10 años en operación activa de la granja, sirviendo de modelo replicable en Nueva Esparta.',
+      'Más de +$33.500 USD de beneficio neto proyectado a 10 años en operación activa de la granja, sirviendo de modelo replicable en Nueva Esparta.',
   },
 ];
 
@@ -1030,59 +1048,59 @@ export const ENERGY_FLOW_STAGES: EnergyFlowStage[] = [
   {
     step: '01',
     stageTitle: 'Captación Solar',
-    equipmentName: '4 × Paneles 700 W STC (529 W NOCT · Arreglo 2S2P en Techo Renovado)',
-    electricalValues: '2,80 kWp STC / 2,12 kW NOCT · 75,6 Vmp / 90,8 Voc · 28,0 A Imp / 29,82 A Isc',
+    equipmentName: '6 × Paneles 700 W STC (529 W NOCT · Arreglo 3S2P en Techo Renovado)',
+    electricalValues: '4,20 kWp STC / 3,17 kW NOCT · 113,4 Vmp / 136,2 Voc · 28,0 A Imp / 29,82 A Isc',
     protectionAndCable: 'Techo Galvalume + Tornillería AISI 316 · Cable H1Z2Z2-K 6 mm²',
-    feedsTarget: 'Entrega 10,58 kWh/día promedio (5 HSP Cubagua) hacia caja combinadora.',
+    feedsTarget: 'Entrega 15,87 kWh/día promedio (5 HSP Cubagua · 155% cobertura) hacia caja combinadora.',
   },
   {
     step: '02',
     stageTitle: 'Protección String DC',
     equipmentName: 'Caja Combinadora Hermética IP65',
-    electricalValues: '2 Strings 2S2P hasta 1.000 V DC · Pérdida < 1,5%',
-    protectionAndCable: '2× Fusibles gPV 20 A · Seccionador DC 40 A · DPS Tipo II + Tierra COVENIN 200',
+    electricalValues: '2 Strings 3S2P (136,2 Voc < 150 Vcs · 29,82 A Isc) · Pérdida < 1,5%',
+    protectionAndCable: '2× Fusibles gPV 20 A · Seccionador DC 40 A (1000 V) · SPD DC Tipo II + Tierra COVENIN 200',
     feedsTarget: 'Aísla fallas por string y protege el controlador ante sobretensiones costeras.',
   },
   {
     step: '03',
     stageTitle: 'Regulación MPPT Interna',
     equipmentName: 'MPPT Interno 100 A / 150 Vcs (Bus 48 V)',
-    electricalValues: 'Soporta 6 arreglos // × 3 paneles/string = 18 paneles máx. · 0 sobrantes',
-    protectionAndCable: 'Breaker DC 63 A entrada · Breaker DC 125 A salida · H1Z2Z2-K 10 mm²',
-    feedsTarget: 'Opera a 90,8 Voc (<150 Vcs) y 29,82 A Isc (<100 A), con espacio para 14 paneles extra.',
+    electricalValues: 'Soporta 6 arreglos // × 3 paneles/string = 18 paneles máx. · 0 sobrantes · 0 ext.',
+    protectionAndCable: 'Breaker DC 63 A entrada · SPD DC 150 V · Breaker DC 125 A salida · H1Z2Z2-K 10 mm²',
+    feedsTarget: 'Opera a 136,2 Voc (< 150 Vcs) y 66,1 A NOCT (< 100 A), con 12 paneles libres para expansión.',
   },
   {
     step: '04',
-    stageTitle: 'Almacenamiento 48 V',
-    equipmentName: '1 × Batería LiFePO4 48 V / 200 Ah (BMS Integrado)',
-    electricalValues: '48 V nominal · 9,60 kWh totales · 7,68 kWh útiles (80% DoD · 10 h respaldo)',
-    protectionAndCable: 'Cable cobre estañado AWG 2/0 · Breaker MCCB 125 A · Gabinete IP65',
-    feedsTarget: 'Garantiza 10 horas continuas de respaldo nocturno y reserva climática.',
+    stageTitle: 'Almacenamiento 48 V (36 h)',
+    equipmentName: '2 × Baterías Rack LiFePO4 48 V / 200 Ah en Paralelo (1S2P)',
+    electricalValues: '48 V / 400 Ah · 19,20 kWh totales · 15,36 kWh útiles (80% DoD · 36 h respaldo)',
+    protectionAndCable: 'Cable cobre estañado AWG 2/0 + puentes 1S2P · Breaker MCCB 125 A · Gabinete IP65',
+    feedsTarget: 'Garantiza 36 horas de respaldo autónomo (>24 h) para sostener la nevera 24 h sin red eléctrica.',
   },
   {
     step: '05',
     stageTitle: 'Inversión DC → AC',
     equipmentName: '1 × Inversor Swing Energy SPI 5 kW (Req. 4,99 kW)',
-    electricalValues: 'Salida 120 V AC / 60 Hz · 5.000 W cont. · 15.000 W pico arranque',
-    protectionAndCable: 'Acometida AWG 8 THHN · Breaker Principal AC 50 A · Diferencial GFCI',
-    feedsTarget: 'Absorbe sin caídas los 3.980 W de pico inductivo (×4) y alimenta el tablero AC.',
+    electricalValues: 'Salida 110/120 V AC / 60 Hz · 5.000 W cont. · 15.000 W pico arranque',
+    protectionAndCable: 'Acometida AWG 8 THHN · Breaker Principal AC 50 A · SPD AC II · GFCI 30 mA',
+    feedsTarget: 'Absorbe sin caídas los 3.495 W de pico inductivo (×4 · margen 4,29×) hacia el tablero AC.',
   },
   {
     step: '06',
     stageTitle: 'Distribución en 3 Circuitos',
-    equipmentName: 'Tablero AC 120 V Separado en 3 Circuitos (Cto. 1 · Cto. 2 · Cto. 3)',
-    electricalValues: 'Cto. 1: 1.060 W (C3+C4) · Cto. 2: 180 W (C1) · Cto. 3: 400 W (C2)',
+    equipmentName: 'Tablero AC 110/120 V Separado en 3 Circuitos (Cto. 1 · Cto. 2 · Cto. 3)',
+    electricalValues: 'Cto. 1: 875 W (C3+C4) · Cto. 2: 180 W 24h (C1) · Cto. 3: 400 W (C2)',
     protectionAndCable: 'Cto. 1 [C3 15A + C4 20A GFCI] · Cto. 2 [C1 20A C] · Cto. 3 [C2 20A C]',
-    feedsTarget: 'Separa luminarias/tomas/cargadores (Cto. 1) de neveras (Cto. 2) y bomba 1/2 HP (Cto. 3).',
+    feedsTarget: 'Separa luminarias/tomas/cargadores (Cto. 1) de la nevera 24 h (Cto. 2) y bomba 1/2 HP (Cto. 3).',
   },
   {
     step: '07',
     stageTitle: 'Cargas Finales Alimentadas',
     equipmentName: 'Estación UDO / Revolution Seaweed + Muelle en L',
-    electricalValues: 'Cto. 1: 7.980 Wh · Cto. 2: 1.800 Wh · Cto. 3: 400 Wh (10,18 kWh/día)',
+    electricalValues: 'Cto. 1: 5,52 kWh · Cto. 2: 4,32 kWh (Nevera 24 h) · Cto. 3: 0,40 kWh (10,24 kWh/día)',
     protectionAndCable: 'Canalización PVC Schedule 40 UV · Luminarias y tomas exteriores IP65',
     feedsTarget:
-      'Cto. 1 (8 LEDs, 4 Ventiladores, Internet, Radio VHF, USB 10p, Reserva), Cto. 2 (Nevera) y Cto. 3 (Bomba 1/2 HP).',
+      'Cto. 1 (4 LEDs, 2 Ventiladores, Internet 40W, VHF, USB 120W, Reserva, Fantasma), Cto. 2 (Nevera 24h) y Cto. 3 (Bomba 1/2 HP).',
   },
 ];
 
@@ -1091,13 +1109,13 @@ export const PROJECT_PROBLEM_POINTS = [
     code: '01',
     title: 'Granja de Kappaphycus alvarezii subaprovechada por falta de electricidad',
     detail:
-      'En Cubagua opera una granja marina de Kappaphycus alvarezii (fuente de kappa-carragenina con ciclos de 45 días), pero sin electricidad continua no existen condiciones óptimas (frío, agua, ventilación, luz nocturna y comunicaciones) para que más operarios permanezcan en la isla.',
+      'En Cubagua opera una granja marina de Kappaphycus alvarezii (fuente de kappa-carragenina con ciclos de 45 días), pero sin electricidad continua ni refrigeración 24 h no existen condiciones óptimas para que más operarios permanezcan en la isla.',
   },
   {
     code: '02',
     title: 'Costo real de combustible en Margarita ($0,50/L), flete en lancha y riesgo ecológico',
     detail:
-      'Isla de Cubagua carece de acometida submarina. Operar plantas a gasolina o diésel exige surtir a $0,50/L en Margarita, trasladar 6–9 bidones/mes en lancha y asumir alto mantenimiento por salitre (~$2.303–$2.462/año), con riesgo de derrames sobre las 5 parcelas.',
+      'Isla de Cubagua carece de acometida submarina. Operar plantas a gasolina o diésel exige surtir a $0,50/L en Margarita, trasladar 6–9 bidones/mes en lancha y asumir alto mantenimiento por salitre (~$2.308–$2.468/año), con riesgo de derrames sobre las 5 parcelas.',
   },
   {
     code: '03',
@@ -1120,7 +1138,7 @@ export const PRESENTATION_CHAPTERS: Array<{
     step: '01',
     label: 'Contexto y Problema',
     shortLabel: 'Contexto',
-    focus: 'Granja Kappaphycus en Cubagua, reto energético y solución en 3 circuitos',
+    focus: 'Granja Kappaphycus en Cubagua, refrigeración 24 h y solución en 3 circuitos',
     accentHex: '#0B7A88',
   },
   {
@@ -1128,7 +1146,7 @@ export const PRESENTATION_CHAPTERS: Array<{
     step: '02',
     label: 'Ingeniería Fotovoltaica',
     shortLabel: 'Ingeniería FV',
-    focus: '4×529 W NOCT, SPI 5 kW, 48 V/200 Ah, MPPT 100 A, unifilar y 24h',
+    focus: '6×529 W NOCT (3S2P), SPI 5 kW, 2×48 V/200 Ah (36 h), MPPT 100 A',
     accentHex: '#0284C7',
   },
   {
@@ -1136,7 +1154,7 @@ export const PRESENTATION_CHAPTERS: Array<{
     step: '03',
     label: 'Impacto Social',
     shortLabel: 'Social',
-    focus: 'Habitabilidad 24/7 (4→8 pers.), VHF, USB 10p y apoyo a pescadores',
+    focus: 'Habitabilidad 24/7 (4→8 pers.), nevera 24 h, VHF y apoyo a pescadores',
     accentHex: '#0EA5E9',
   },
   {
@@ -1144,7 +1162,7 @@ export const PRESENTATION_CHAPTERS: Array<{
     step: '04',
     label: 'Impacto Ambiental',
     shortLabel: 'Ambiental',
-    focus: '3,98–4,72 t CO₂/año evitadas, combustible, km, árboles y ABRAE',
+    focus: '4,01–4,75 t CO₂/año evitadas, combustible, km, árboles y ABRAE',
     accentHex: '#10B981',
   },
   {
@@ -1152,7 +1170,7 @@ export const PRESENTATION_CHAPTERS: Array<{
     step: '05',
     label: 'Impacto Económico y ROI',
     shortLabel: 'Económico / ROI',
-    focus: 'Swing Energy ($10.440), Margarita $0,50/L y cosecha Kappaphycus',
+    focus: 'Swing Energy ($14.195), Margarita $0,50/L y cosecha Kappaphycus',
     accentHex: '#D97706',
   },
   {
@@ -1168,42 +1186,42 @@ export const PRESENTATION_CHAPTERS: Array<{
 export const SOCIAL_IMPACT_DATA = {
   beforeState: [
     'Sin electricidad continua: estadías breves y rotación forzada que impiden aprovechar el potencial real de las 5 parcelas de algas.',
-    'Sin refrigeración confiable para alimentos ni muestras biológicas; agua sin bombeo automático desde los 3 tanques.',
+    'Sin refrigeración 24 h confiable para alimentos ni muestras biológicas; agua sin bombeo automático desde los 3 tanques.',
     'Oscuridad nocturna en casa y muelle en L; incomunicación ante emergencias marítimas y dependencia de bidones de combustible.',
     'Pescadores locales y trabajadores independientes sin punto limpio de recarga para teléfonos, linternas ni radios.',
   ],
   afterState: [
-    'Habitabilidad óptima 24/7: condiciones dignas para 4 residentes fijos y hasta 8 personas en jornadas de cosecha y abastecimiento.',
-    'Cadena de frío autónoma (Circuito 2) y bombeo de agua 1/2 HP (Circuito 3) aislados eléctricamente para cero interrupciones.',
-    'Seguridad nocturna con 8 LEDs IP65, 4 ventiladores, internet satelital 24 h y radio VHF marino conectado con Margarita.',
-    'Estación comunitaria USB 10 puertos IP65 en el muelle en L para pescadores, visitantes y equipo de Revolution Seaweed.',
+    'Habitabilidad óptima 24/7 con 36 horas de respaldo autónomo (>24 h) para 4 residentes fijos y hasta 8 personas en jornadas de cosecha.',
+    'Refrigeración continua 24 h (Circuito 2 · 4,32 kWh/día) y bombeo de agua 1/2 HP (Circuito 3) aislados eléctricamente.',
+    'Seguridad nocturna con 4 luminarias LED IP65 (10 W), 2 ventiladores, internet satelital 24 h y radio VHF marino conectado con Margarita.',
+    'Estación comunitaria USB IP65 (120 W) en el muelle en L para pescadores, visitantes y equipo de Revolution Seaweed.',
   ],
   pillars: [
     {
       code: '01',
       title: 'Permanencia Continua en la Granja de Algas',
-      metric: '4 → 8 personas en operación',
+      metric: '4 → 8 personas · 36 h respaldo',
       description:
-        'Resuelve el cuello de botella humano de Cubagua: al proveer ventilación, agua bombeada, luz y refrigeración, permite que más técnicos y cultivadores permanezcan en la isla atendiendo las 5 parcelas marinas a máxima capacidad.',
+        'Resuelve el cuello de botella humano de Cubagua: al proveer nevera 24 h, ventilación, agua bombeada y luz con respaldo de 36 horas, permite que más técnicos y cultivadores permanezcan atendiendo las 5 parcelas.',
     },
     {
       code: '02',
-      title: 'Salud, Conservación y Seguridad Nocturna',
-      metric: '24 h cadena de frío + 8 LEDs',
+      title: 'Salud, Cadena de Frío 24 h y Seguridad Nocturna',
+      metric: 'Nevera 24 h + 4 LEDs IP65',
       description:
-        'Asegura conservación inocua de víveres y muestras científicas en circuito dedicado (Cto. 2) e ilumina la estación y el muelle en L para embarque y desembarque seguro sin ruido ni humos tóxicos.',
+        'Asegura conservación inocua de víveres y muestras científicas las 24 horas en circuito dedicado (Cto. 2) e ilumina la estación y el muelle en L para embarque y desembarque seguro sin ruido ni humos tóxicos.',
     },
     {
       code: '03',
       title: 'Conectividad Insular y Emergencias Marítimas',
-      metric: 'Internet 24 h + Radio VHF',
+      metric: 'Internet 40 W (24 h) + Radio VHF',
       description:
-        'Mantiene enlace satelital permanente (60 W × 24 h) y radio marino VHF (30 W × 12 h) con Margarita y capitanía de puerto, elevando la seguridad ocupacional de todo el personal en isla.',
+        'Mantiene enlace satelital permanente (40 W × 24 h) y radio marino VHF (30 W × 12 h) con Margarita y capitanía de puerto, elevando la seguridad ocupacional de todo el personal en isla.',
     },
     {
       code: '04',
       title: 'Apoyo Comunitario e Impulso Académico',
-      metric: 'Estación USB 10p + Casa UDO',
+      metric: 'Estación USB 120 W + Casa UDO',
       description:
         'Habilita carga limpia gratuita en el muelle para pescadores artesanales de la zona y transforma la estación en un espacio permanente para estudiantes, tesistas e investigadores en economía azul.',
     },
@@ -1248,70 +1266,70 @@ export const KAPPAPHYCUS_FARM_DATA = {
 export const JURY_ARGUMENTS = [
   {
     code: '01',
-    pillar: 'Rigor Fotovoltaico (NOCT vs. STC)',
-    thesis: 'Dimensionamiento en condición térmica real NOCT, nunca en laboratorio STC',
+    pillar: 'Rigor Fotovoltaico (NOCT y Simetría 3S2P)',
+    thesis: 'Dimensionamiento real NOCT cerrado en 6 paneles simétricos 3S2P (113,4 Vmp / 136,2 Voc)',
     proof:
-      'Aunque cada módulo es de 700 W STC, en el calor costero de Cubagua calculamos con su salida real NOCT de 529 W (Vmp 37,8 V · Imp 14 A). Con 4 paneles y 5 HSP conservadoras cosechamos 10,58 kWh/día frente a 10,18 kWh/día de demanda (104% de cobertura real).',
-    impact: 'Elimina el error clásico de quedarse corto en días calurosos y asegura recarga completa diaria.',
+      'Aunque la demanda mínima arroja 5 módulos a 529 W NOCT, por simetría eléctrica en el MPPT de 150 V cerramos el arreglo en 6 paneles 3S2P (2 strings × 3 en serie = 136,2 Voc < 150 Vcs · 29,82 A Isc). A 5 HSP cosechamos 15,87 kWh/día frente a 10,24 kWh/día (155% de cobertura real).',
+    impact: 'Elimina desbalances entre strings y deja +5,63 kWh/día para recargar el banco doble de 19,20 kWh en un solo día.',
   },
   {
     code: '02',
-    pillar: 'Robustez Eléctrica y Arranques ×4',
-    thesis: 'Inversor de 5 kW (Req. 4,99 kW) + Batería LiFePO4 48 V / 200 Ah para 10 h de respaldo',
+    pillar: 'Refrigeración 24 h y Respaldo de 36 Horas',
+    thesis: 'Inversor de 5 kW (Req. 4,99 kW) + 2 Baterías LiFePO4 48 V / 200 Ah para 36 h de autonomía',
     proof:
-      'El cálculo exige 4,99 kW y se elige 1 unidad de 5 kW (pico 15.000 W frente a 3.980 W inductivos ×4 = holgura de 3,77×). La batería LiFePO4 48 V / 200 Ah entrega 9,60 kWh nom. (7,68 kWh útiles al 80% DoD) con >6.000 ciclos y cero emisión de gases ácidos.',
-    impact: 'Garantiza arranque simultáneo de bomba 1/2 HP + nevera sin caídas y >12 años de vida útil del banco.',
+      'Con nevera operando 24 h (4,32 kWh/día) en un sitio sin electricidad, el banco doble 1S2P (2 × 48 V / 200 Ah = 19,20 kWh nom. · 15,36 kWh útiles al 80% DoD) garantiza exactamente 36 horas continuas (>24 h) de respaldo. El SPI 5 kW soporta 15.000 W pico frente a 3.495 W calculados (4,29× holgura).',
+    impact: 'Asegura que jamás se corte la cadena de frío ni las comunicaciones, con >12 años de vida útil LiFePO4.',
   },
   {
     code: '03',
     pillar: 'Selectividad e Ingeniería Marina',
     thesis: 'Tablero dividido en 3 circuitos independientes + blindaje anticorrosivo C5-M',
     proof:
-      'Cto. 1 (Luminarias, Tomas, Comms, USB 10p con GFCI), Cto. 2 (Neveras 20 A curva C) y Cto. 3 (Bomba 1/2 HP 20 A curva C). Todo dentro de sala técnica cerrada IP65 con ventilación louver, tornillería AISI 316, cable H1Z2Z2-K y tierra COVENIN 200 < 5 Ω.',
-    impact: 'Un cortocircuito en el muelle o mantenimiento de la bomba jamás apaga la cadena de frío.',
+      'Cto. 1 (4 LEDs, 2 ventiladores, internet 40 W, VHF, USB 120 W con GFCI), Cto. 2 (Nevera 24 h · 20 A curva C) y Cto. 3 (Bomba 1/2 HP · 20 A curva C). Todo en sala técnica cerrada IP65 con ventilación louver, AISI 316, cable H1Z2Z2-K y tierra COVENIN 200 < 5 Ω.',
+    impact: 'Un cortocircuito en el muelle o mantenimiento de la bomba jamás apaga la nevera 24 h.',
   },
   {
     code: '04',
     pillar: 'Sostenibilidad ABRAE y Clima',
-    thesis: 'Cero concreto en suelo protegido y 3,98–4,72 toneladas de CO₂ evitadas al año',
+    thesis: 'Cero concreto en suelo protegido y 4,01–4,75 toneladas de CO₂ evitadas al año',
     proof:
-      'Se renueva el techo oxidado de Casa UDO con Galvalume ligero (0 m³ concreto, 100% desmontable). Evita quemar 1.486 L de diésel (74 bidones) o 2.044 L de gasolina (102 bidones) al año, eliminando derrames sobre las parcelas de Kappaphycus alvarezii.',
+      'Se renueva el techo oxidado de Casa UDO con Galvalume ligero (0 m³ concreto, 100% desmontable). Evita quemar 1.495 L de diésel (75 bidones) o 2.056 L de gasolina (103 bidones) al año, eliminando derrames sobre las parcelas de Kappaphycus alvarezii.',
     impact: 'Protege un ecosistema ABRAE y potencia el cultivo de algas regenerativas (carbono azul).',
   },
   {
     code: '05',
     pillar: 'Rentabilidad (ROI) y Escalabilidad',
-    thesis: 'Inversión oficial Swing Energy ($10.440) recuperable en 2,2 años con 14 paneles libres',
+    thesis: 'Inversión oficial Swing Energy ($14.195) recuperable en 2,4–3,0 años con 12 paneles libres',
     proof:
-      'Con precios verificados del catálogo Swing Energy (incluyendo Rack 48 V/200 Ah a $2.915), el sistema se paga en ~4,4 años solo ahorrando gasolina en Margarita ($0,50/L + flete + mant.), o en ~2,2 años al sumar +1 t seca/mes de Kappaphycus ($200/t local). El MPPT admite hasta 18 paneles.',
-    impact: 'Convierte un gasto perpetuo en combustible en un activo productivo que multiplica cosechas.',
+      'Con precios verificados del catálogo Swing Energy (6× 700 W en 3S2P a $420 y 2× Rack 48 V/200 Ah a $2.915), el sistema se paga en ~3,0 años sumando +1 t seca/mes de Kappaphycus ($200/t local) o en ~2,4 años exportando directo, además de ahorrar ~$2.468/año en gasolina Margarita ($0,50/L).',
+    impact: 'Convierte un gasto perpetuo en combustible en un activo productivo con refrigeración 24 h real.',
   },
 ];
 
 export const JURY_QA_ITEMS = [
   {
-    question: '¿Por qué usar 4 paneles de 700 W STC (529 W NOCT) y no menos paneles para abaratar costos?',
+    question: '¿Por qué usar 6 paneles en arreglo 3S2P y 2 baterías de 48 V / 200 Ah?',
     answer:
-      'Porque en el clima cálido de Cubagua la celda trabaja cerca de 45–50 °C (condición NOCT = 529 W reales, no 700 W de laboratorio). Con 4 paneles a 5 HSP producimos 10,58 kWh/día para cubrir 10,18 kWh/día (104%). Con 3 paneles solo obtendríamos 7,94 kWh/día y la batería se descargaría progresivamente en menos de 4 días.',
-    keyMetric: '4 × 529 W × 5 HSP = 10,58 kWh/día (104% cobertura)',
+      'En Cubagua no hay red eléctrica y la nevera opera 24 h (4,32 kWh/día), exigiendo 36 h de respaldo (2× 48 V / 200 Ah = 19,20 kWh nom. · 15,36 kWh útiles). Aunque la energía mínima calcula 5 paneles, 5 es impar y no permite strings equilibrados en el MPPT de 150 V; al cerrar en 6 paneles 3S2P (2 strings × 3 en serie = 136,2 Voc < 150 Vcs) garantizamos simetría eléctrica perfecta y 15,87 kWh/día (155%) para recargar el banco doble.',
+    keyMetric: '6 × 529 W (3S2P) = 15,87 kWh/d · 2× 48V 200Ah = 36 h',
   },
   {
     question: '¿Qué ocurre si la granja de Kappaphycus crece y necesitan más paneles o personal?',
     answer:
-      'El controlador MPPT 100 A / 150 V (catálogo Swing pág. 37) admite hasta 6 arreglos en paralelo por 3 paneles en serie = 18 paneles máximos. Hoy instalamos solo 4 (22% de su capacidad, 0 sobrantes), por lo que podemos agregar hasta 14 paneles y módulos rack 48 V en paralelo sin cambiar el controlador ni el inversor.',
-    keyMetric: '18 paneles máx. en MPPT · 14 libres para expansión',
+      'El controlador MPPT interno 100 A / 150 V (catálogo Swing pág. 37) admite hasta 6 arreglos en paralelo por 3 paneles en serie = 18 paneles máximos (0 controladores externos). Hoy instalamos 6 en 3S2P (33% de su capacidad, 0 sobrantes), dejando espacio libre para sumar hasta 12 paneles más (4 strings extra de 3S).',
+    keyMetric: '18 paneles máx. en MPPT · 0 MPPT ext. · 12 libres',
   },
   {
-    question: '¿Por qué batería Rack LiFePO4 48 V / 200 Ah ($2.915) y no baterías de plomo-ácido más baratas?',
+    question: '¿Por qué 2 baterías Rack LiFePO4 48 V / 200 Ah ($2.915 c/u) y no plomo-ácido?',
     answer:
-      'En temperaturas costeras elevadas las baterías plomo-ácido duran 1,5–2,5 años (50% DoD útil), emiten gases corrosivos y requerirían 4–5 reemplazos en 10 años (terminando más caras y dejando plomo tóxico en zona ABRAE). La Rack LiFePO4 48 V / 200 Ah Swing Energy ofrece 9,6 kWh (7,68 kWh útiles), 200 A carga/descarga y >6.000 ciclos (~12–15 años).',
-    keyMetric: 'Pág. 25 Catálogo Swing · 9,6 kWh · >6.000 ciclos · 10 h',
+      'En temperaturas costeras elevadas las baterías plomo-ácido duran 1,5–2,5 años (50% DoD útil), emiten gases corrosivos y requerirían 4–5 reemplazos en 10 años dejando plomo tóxico en zona ABRAE. Las 2 Rack LiFePO4 48 V / 200 Ah Swing Energy en paralelo entregan 19,20 kWh (15,36 kWh útiles = 36 h exactas) y >6.000 ciclos (~12–15 años).',
+    keyMetric: 'Pág. 25 Catálogo Swing · 19,20 kWh · >6.000 ciclos · 36 h',
   },
   {
     question: '¿Qué sucede si hay un día muy nublado o si todos los equipos arrancan al mismo tiempo?',
     answer:
-      'En arranques simultáneos (nevera 720 W + bomba 1/2 HP 1.600 W + ventiladores 800 W + resto = 3.980 W pico ×4), el inversor SPI 5 kW (catálogo pág. 29) tolera hasta 15.000 W pico en 20 ms (margen 3,77×). En nubosidad prolongada, el tablero de 3 circuitos permite aislar Cto. 1 o Cto. 3 preservando 100% la cadena de frío (Cto. 2) y VHF.',
-    keyMetric: '3,77× holgura de pico · Selectividad en 3 circuitos',
+      'En arranques simultáneos (nevera 720 W + bomba 1/2 HP 1.600 W + 2 ventiladores 400 W + resto = 3.495 W pico ×4), el inversor SPI 5 kW (req. 4,99 kW) tolera hasta 15.000 W pico en 20 ms (margen 4,29×). En nubosidad prolongada, el banco doble ofrece 36 h de autonomía completa y el tablero de 3 circuitos permite aislar Cto. 1 o Cto. 3 preservando 100% la nevera 24 h (Cto. 2).',
+    keyMetric: '4,29× holgura de pico · 36 h de respaldo · 3 circuitos',
   },
   {
     question: '¿Cómo garantizan que el salitre de Cubagua (< 25 m del mar) no destruya la instalación?',
@@ -1320,40 +1338,40 @@ export const JURY_QA_ITEMS = [
     keyMetric: 'AISI 316 + IP65 + Cable Solar 6 mm² + Galvalume C5-M',
   },
   {
-    question: '¿Cómo se justifica el ROI de $10.440 USD si la gasolina en Margarita cuesta $0,50/L?',
+    question: '¿Cómo se justifica el ROI de $14.195 USD si la gasolina en Margarita cuesta $0,50/L?',
     answer:
-      'En Margarita la gasolina internacional cuesta $0,50/L, pero en Cubagua se suma el flete marítimo de 102 bidones/año (~$540/año) y mantenimiento severo por salitre (~$900/año), sumando ~$2.462/año solo en planta. Más importante aún: la luz permite que más personal permanezca y coseche al menos +1 t seca/mes extra de Kappaphycus alvarezii ($200/t local o $600/t exportación), bajando el retorno a solo 1,7–2,2 años.',
-    keyMetric: 'Payback 2,2 años (granja activa) · 4,4 años (solo gasolina)',
+      'En Margarita la gasolina internacional cuesta $0,50/L, pero en Cubagua se suma el flete marítimo de 103 bidones/año (~$540/año) y mantenimiento severo por salitre (~$900/año), sumando ~$2.468/año solo en planta. Al habilitar refrigeración 24 h y permanencia continua para cosechar +1 t seca/mes extra de Kappaphycus ($200/t local o $600/t exportación), el retorno baja a solo 2,4–3,0 años.',
+    keyMetric: 'Payback 3,0 años (local) · 2,4 años (exportación)',
   },
 ];
 
 export const PROJECT_OBJECTIVES = {
   general:
-    'Diseñar e implementar una micro-red fotovoltaica Off-Grid de 48 V DC / 120 V AC separada en 3 circuitos independientes, montada sobre un techo renovado Galvalume con sala técnica cerrada y ventilada, para garantizar autonomía energética limpia y sostenible en la Estación UDO / Revolution Seaweed de Isla de Cubagua.',
+    'Diseñar e implementar una micro-red fotovoltaica Off-Grid de 48 V DC / 110–120 V AC con arreglo simétrico 3S2P (6 paneles) y 36 horas de respaldo autónomo (>24 h) separada en 3 circuitos independientes, montada sobre un techo renovado Galvalume con sala técnica cerrada, para garantizar refrigeración 24 h y operación sostenible en la Estación UDO / Revolution Seaweed de Isla de Cubagua.',
   specific: [
     {
       code: '01',
-      title: 'Renovación de cubierta y captación 2S2P sin concreto en suelo',
+      title: 'Renovación de cubierta y captación 3S2P (6 × 700 W STC) sin concreto',
       description:
-        'Sustituir las láminas oxidadas de Casa UDO por cubierta termo-reflectiva Galvalume con 4 paneles de 700 W STC (529 W NOCT · 2,80 kWp) fijados con tornillería AISI 316.',
+        'Sustituir las láminas oxidadas de Casa UDO por cubierta termo-reflectiva Galvalume con 6 paneles de 700 W STC en 3S2P (529 W NOCT · 4,20 kWp · 15,87 kWh/día) fijados con tornillería AISI 316.',
     },
     {
       code: '02',
       title: 'Separación física del tablero AC en 3 circuitos independientes',
       description:
-        'Aislar Circuito 1 (luminarias LED, tomas, comunicaciones y estación USB 10p), Circuito 2 (neveras de conservación) y Circuito 3 (bomba hídrica 1/2 HP) para evitar caídas por arranques inductivos.',
+        'Aislar Circuito 1 (4 LEDs, 2 ventiladores, internet 40 W, VHF, USB 120 W), Circuito 2 (nevera continua 24 h · 4,32 kWh/día) y Circuito 3 (bomba hídrica 1/2 HP) para cero cortes.',
     },
     {
       code: '03',
-      title: 'Sala técnica cerrada con puerta marina y ventilación cruzada',
+      title: 'Sala técnica cerrada con banco doble 48 V / 400 Ah (36 h respaldo)',
       description:
-        'Resguardar el inversor de 5 kW (100 A / 150 V), protecciones DC/AC y batería LiFePO4 48 V / 200 Ah (9,60 kWh · 10 h respaldo) dentro de un recinto cerrado con puerta de acceso y rejillas louver anticorrosivas.',
+        'Resguardar el inversor de 5 kW (100 A / 150 V), protecciones DC/AC y 2 baterías Rack LiFePO4 48 V / 200 Ah en paralelo (19,20 kWh nom. · 15,36 kWh útiles = 36 h respaldo) en recinto cerrado IP65.',
     },
     {
       code: '04',
       title: 'Validación técnica, simulación 24h y presupuesto oficial Swing Energy',
       description:
-        'Modelar el cuadro de carga interactivo, la curva solar de 5 HSP en Cubagua, la justificación de dimensionamiento (18 paneles máx. en MPPT · 0 sobrantes) y el presupuesto oficial de $10.440 USD.',
+        'Modelar el cuadro de carga de 10,24 kWh/día, la curva solar de 5 HSP en Cubagua, la verificación del MPPT (18 paneles máx. · 0 sobrantes · 0 ext.) y el presupuesto oficial de $14.195 USD.',
     },
   ],
 };
@@ -1361,24 +1379,24 @@ export const PROJECT_OBJECTIVES = {
 export const PROJECT_TESTIMONIALS = [
   {
     quote:
-      'Separar la cadena de frío y la bomba de trasvase en circuitos independientes dentro de un tablero protegido nos da tranquilidad real cuando operamos con 8 personas en jornada de abastecimiento.',
+      'Separar la nevera de operación 24 horas y la bomba de trasvase en circuitos independientes con 36 horas de respaldo real nos da tranquilidad total para permanecer en isla sin red eléctrica.',
     author: 'Prof. Miguelis Gil',
     role: 'Facilitación y Tutoría Académica del Proyecto',
-    metric: '100% aislamiento entre Circuito 2 (Neveras) y Circuito 3 (Bomba 1/2 HP)',
+    metric: 'Nevera 24 h (Cto. 2) + 36 h respaldo autónomo (2× 48 V / 200 Ah)',
   },
   {
     quote:
-      'Eliminar la planta a combustión y sumar iluminación LED junto a la estación USB de 10 puertos en el muelle en L permite mayor permanencia en el cultivo de Kappaphycus alvarezii sin riesgo de derrames.',
+      'Eliminar la planta a combustión y contar con refrigeración continua, luz LED y estación USB en el muelle en L permite mayor permanencia en el cultivo de Kappaphycus alvarezii sin riesgo de derrames.',
     author: 'Equipo Revolution Seaweed',
     role: 'Operación Acuícola · Granja de Kappaphycus Cubagua',
-    metric: '0 derrames de combustible · ~$2.462 USD/año ahorrados vs. gasolina',
+    metric: '0 derrames de combustible · ~$2.468 USD/año ahorrados vs. gasolina',
   },
   {
     quote:
-      'Cerrar la sala técnica con puerta metálica y ventilación por rejillas louver protege la inversión del inversor de 5 kW y la batería 48 V / 200 Ah frente al salitre directo sin perder disipación térmica.',
+      'Cerrar la sala técnica con puerta metálica y rejillas louver protege la inversión del inversor de 5 kW y el banco doble 2× 48 V / 200 Ah frente al salitre directo sin perder disipación térmica.',
     author: 'Prof. Luis, Ricardo Mujica, Ulises Linares y Juan Rivas',
     role: 'Asesoría Técnica de Ingeniería',
-    metric: '5 HSP Cubagua · 10 h respaldo (9,60 kWh · 0 paneles sobrantes)',
+    metric: '5 HSP Cubagua · 6 paneles 3S2P · 36 h respaldo (19,20 kWh · 0 sobrantes)',
   },
 ];
 

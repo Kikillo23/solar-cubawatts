@@ -100,15 +100,15 @@ const BOAT_TOUR_NARRATIVES = [
   },
   {
     chapter: '05 / 06 · Núcleo Fotovoltaico',
-    title: 'Techo Galvalume 4×529 W NOCT + Sala Técnica 5 kW',
+    title: 'Techo Galvalume 6×529 W (3S2P) + Sala Técnica 5 kW',
     description:
-      '4 paneles 700 W STC (10,58 kWh/día a 5 HSP), inversor 5 kW (req. 4,99 kW) y batería LiFePO4 48 V / 200 Ah (10 h).',
+      '6 paneles 700 W STC en 3S2P (15,87 kWh/día a 5 HSP), inversor 5 kW (req. 4,99 kW) y 2 baterías LiFePO4 48 V / 200 Ah (36 h).',
   },
   {
     chapter: '06 / 06 · Selectividad en 3 Circuitos',
-    title: 'Cto. 1 Lum/Tomas · Cto. 2 Neveras · Cto. 3 Bomba',
+    title: 'Cto. 1 Lum/Tomas · Cto. 2 Nevera 24 h · Cto. 3 Bomba',
     description:
-      'Nevera y bomba 1/2 HP operan en breakers independientes para garantizar cadena de frío, agua y descanso 24/7.',
+      'Nevera 24 h y bomba 1/2 HP operan en breakers independientes con 36 h de respaldo para cadena de frío, agua y descanso.',
   },
 ];
 
@@ -117,17 +117,17 @@ const CURRENT_FLOW_NARRATIVES = [
     shortLabel: '01 Sol',
     colorHex: '#FBBF24',
     chapter: 'Etapa 01 / 07 · Recurso Solar (5 HSP Cubagua)',
-    title: 'Sol → 4 Paneles 700 W STC (529 W NOCT reales)',
+    title: 'Sol → 6 Paneles 700 W STC en 3S2P (529 W NOCT)',
     description:
-      'Cosecha de 10,58 kWh/día (104% de la demanda) sobre techo renovado Galvalume con tornillería AISI 316.',
+      'Cosecha de 15,87 kWh/día (155% de la demanda de 10,24 kWh/d) sobre techo Galvalume en matriz 3×2 (3S2P) con AISI 316.',
   },
   {
     shortLabel: '02 DC PV',
     colorHex: '#EF4444',
-    chapter: 'Etapa 02 / 07 · Corriente Continua (75,6 Vmp / 90,8 Voc)',
-    title: 'Arreglo 2S2P → Combinadora IP65 (gPV 20 A + SPD DC 1000 V)',
+    chapter: 'Etapa 02 / 07 · Corriente Continua 3S2P (113,4 Vmp / 136,2 Voc)',
+    title: 'Arreglo 3S2P (4,20 kWp) → Combinadora IP65 (gPV 20 A + SPD DC 1000 V)',
     description:
-      '28,0 A Imp / 29,82 A Isc por cable solar 6 mm² hacia fusibles gPV 20 A, seccionador 40 A y SPD DC Tipo II.',
+      '28,0 A Imp / 29,82 A Isc por cable solar H1Z2Z2-K 6 mm² hacia fusibles gPV 20 A, seccionador 40 A y SPD DC Tipo II.',
   },
   {
     shortLabel: '03 MPPT',
@@ -135,15 +135,15 @@ const CURRENT_FLOW_NARRATIVES = [
     chapter: 'Etapa 03 / 07 · Breaker DC 63 A + SPD DC 150 V → MPPT 100 A',
     title: 'Protección DC + MPPT 100 A / 150 V (Cap. 18 paneles · 0 sobrantes)',
     description:
-      'Entra al gabinete DC (breaker 63 A + SPD DC 150 V) y al MPPT 100 A (6 arreglos × 3 strings = 18 máx., 14 libres).',
+      'Entra al gabinete DC (breaker 63 A + SPD DC 150 V) y al MPPT 100 A (6 arreglos × 3 strings = 18 máx., 12 libres · 0 ext.).',
   },
   {
     shortLabel: '04 Bat 48V',
     colorHex: '#A855F7',
-    chapter: 'Etapa 04 / 07 · Breaker 125 A + MCCB 125 A ↔ Rack 48 V',
-    title: '1 × Batería Rack LiFePO4 48 V / 200 Ah (9,60 kWh · 10 h)',
+    chapter: 'Etapa 04 / 07 · Breaker 125 A + MCCB 125 A ↔ Rack Doble 48 V',
+    title: '2 × Baterías Rack LiFePO4 48 V / 200 Ah (19,20 kWh · 36 h)',
     description:
-      '7,68 kWh útiles (80% DoD · >6.000 ciclos) protegidos por breaker DC 125 A y MCCB 125 A en cable AWG 2/0.',
+      '15,36 kWh útiles (80% DoD · 36 h de respaldo para nevera 24 h) en paralelo 1S2P con MCCB 125 A en cable AWG 2/0.',
   },
   {
     shortLabel: '05 Inversor',
@@ -151,7 +151,7 @@ const CURRENT_FLOW_NARRATIVES = [
     chapter: 'Etapa 05 / 07 · Inversión DC → Tablero AC (Main 50 A + SPD AC II)',
     title: 'Inversor SPI 5 kW → Main 50 A + GFCI 30 mA + SPD AC 120 V',
     description:
-      'Absorbe 3.980 W pico (×4, holgura 3,77×) hacia el tablero AC con Main 50 A, diferencial GFCI y SPD AC Tipo II.',
+      'Absorbe 3.495 W pico (×4, holgura 4,29× sobre 15 kW) hacia el tablero AC con Main 50 A, diferencial GFCI y SPD AC Tipo II.',
   },
   {
     shortLabel: '06 3 Ctos.',

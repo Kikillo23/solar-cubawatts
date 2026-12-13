@@ -1057,7 +1057,7 @@ export function Simulator24hView({
 
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-medium text-slate-500 mb-1">
-                Banco Baterías LiFePO4 48 V / 200 Ah (9,60 kWh por unidad · 10 h respaldo)
+                Banco Baterías LiFePO4 48 V / 200 Ah (9,60 kWh por unidad · 36 h respaldo base)
               </label>
               <select
                 value={equipment.batteryCount}
@@ -1071,10 +1071,13 @@ export function Simulator24hView({
                 className="w-full bg-[#F5EFE4] border border-slate-200 rounded-lg px-3 py-2 font-mono-data text-xs"
               >
                 <option value={1}>
-                  1 × LiFePO4 48 V / 200 Ah (9,60 kWh nom · 7,68 kWh útiles · 10 h respaldo)
+                  1 × LiFePO4 48 V / 200 Ah (9,60 kWh nom · 7,68 kWh útiles · 18 h respaldo)
                 </option>
                 <option value={2}>
-                  2 × LiFePO4 48 V / 200 Ah (19,20 kWh nom · 15,36 kWh útiles)
+                  2 × LiFePO4 48 V / 200 Ah (19,20 kWh nom · 15,36 kWh útiles · 36 h respaldo)
+                </option>
+                <option value={3}>
+                  3 × LiFePO4 48 V / 200 Ah (28,80 kWh nom · 23,04 kWh útiles · 54 h respaldo)
                 </option>
               </select>
             </div>

@@ -76,7 +76,7 @@ const TECH_TABS: Array<{
   {
     id: 'cargas',
     label: '2. Cuadro de Carga',
-    shortHint: '10,18 kWh/d · Excel',
+    shortHint: '10,24 kWh/d · Nevera 24 h',
     icon: SlidersHorizontal,
   },
   {
@@ -173,7 +173,7 @@ export function TechnicalPhotovoltaicHub({
             {equipment.batteryCount} × {equipment.batteryUnitVoltageV}V/{equipment.batteryUnitAh}Ah
           </div>
           <div className="text-[11px] font-mono-data text-emerald-700">
-            {sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh · 10 h respaldo
+            {sizing.batteryNominalKwh.toFixed(2).replace('.', ',')} kWh · {Math.round(sizing.backupHoursAvailable)} h respaldo
           </div>
         </div>
         <div className="surface-card p-3.5">
@@ -261,7 +261,7 @@ export function TechnicalPhotovoltaicHub({
                     Núcleo Swing Energy · Sala Técnica IP65
                   </div>
                   <div className="text-[11px] text-[#3D566E] mt-0.5">
-                    SPI 5 kW + MPPT 100 A/150 V + Rack LiFePO4 48 V / 200 Ah
+                    SPI 5 kW + MPPT 100 A/150 V + 2× Rack LiFePO4 48 V / 200 Ah (36 h)
                   </div>
                 </figcaption>
               </figure>

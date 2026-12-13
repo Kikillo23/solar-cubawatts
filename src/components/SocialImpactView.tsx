@@ -195,7 +195,7 @@ export function SocialImpactView({
                 Descanso Térmico, Cadena de Frío y Enlace VHF / Satelital 24 h
               </h3>
               <p className="text-xs text-[#3D566E] mt-1.5 leading-relaxed">
-                4 ventiladores continuos, conservación de alimentos y muestras biológicas (Cto. 2), bombeo de agua desde los 3 tanques (Cto. 3) y comunicación ininterrumpida con Margarita convierten a Cubagua en un puesto de trabajo digno y seguro.
+                Refrigeración continua 24 h (Cto. 2) con 36 h de respaldo autónomo, 2 ventiladores, bombeo de agua desde los 3 tanques (Cto. 3) y comunicación ininterrumpida con Margarita convierten a Cubagua en un puesto de trabajo digno y seguro.
               </p>
             </div>
             <div className="font-mono-data text-[11px] text-[#3D566E] pt-2 border-t border-[#0284C7]/12">

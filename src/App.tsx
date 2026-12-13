@@ -72,7 +72,9 @@ export default function App() {
   );
   const [selectedScenarioId, setSelectedScenarioId] =
     useState<string>('udo-base');
-  const [panelCountPreview, setPanelCountPreview] = useState<number>(4);
+  const [panelCountPreview, setPanelCountPreview] = useState<number>(
+    BASELINE_EQUIPMENT.panelCount,
+  );
 
   const sizing = useMemo(
     () =>
@@ -254,7 +256,7 @@ export default function App() {
     setEquipment({ ...BASELINE_EQUIPMENT });
     setHspCubagua(PROJECT_METADATA.hspCubagua);
     setSupplyDayMode(false);
-    setPanelCountPreview(4);
+    setPanelCountPreview(BASELINE_EQUIPMENT.panelCount);
     setSelectedScenarioId('udo-base');
   };
 

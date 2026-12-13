@@ -492,7 +492,7 @@ export function createSwingBatteryTexture(
   ctx.fillText('48V 200Ah', 674, 108);
   ctx.fillStyle = '#CBD5E1';
   ctx.font = 'bold 16px system-ui, sans-serif';
-  ctx.fillText('9,60 KWH · 10 H RESPALDO', 674, 134);
+  ctx.fillText('2× RACK · 19,20 KWH · 36 H RESPALDO', 674, 134);
 
   // Main LiFePO4 heading
   ctx.textAlign = 'left';
@@ -506,10 +506,10 @@ export function createSwingBatteryTexture(
   ctx.strokeRect(76, 222, 616, 174);
 
   const specs: Array<[string, string]> = [
-    ['Energía Nominal:', '9.600 Wh (48 V · 200 Ah · 7,68 kWh útiles)'],
-    ['Ciclos de Vida:', '> 6.000 ciclos @ 80% DoD (10 h respaldo)'],
-    ['BMS Integrado:', 'Carga máx. 100 A · Descarga máx. 200 A'],
-    ['Aplicación:', 'Off-Grid Marino IP65 · Isla de Cubagua'],
+    ['Energía Banco:', '2× 9,60 = 19,20 kWh (15,36 kWh útiles)'],
+    ['Respaldo Total:', '36 h (>24 h) · > 6.000 ciclos @ 80% DoD'],
+    ['BMS Integrado:', '48 V / 400 Ah (1S2P) · 200 A c/u'],
+    ['Aplicación:', 'Nevera 24 h Off-Grid · Isla de Cubagua'],
   ];
   specs.forEach(([k, v], idx) => {
     const ry = 258 + idx * 36;
@@ -657,7 +657,7 @@ export function createPvCombinerTexture(
   ctx.fillText('COMBINADORA PV · IP65', 256, 60);
   ctx.fillStyle = '#FBBF24';
   ctx.font = 'bold 17px monospace';
-  ctx.fillText('2 STRINGS 2S2P · 1000 V DC', 256, 92);
+  ctx.fillText('2 STRINGS 3S2P · 136,2 Voc', 256, 92);
 
   // Internal backplate
   ctx.fillStyle = '#334155';

@@ -346,7 +346,7 @@ export function ContextSection() {
             <div className="aspect-[16/10] bg-[#EFE6D6] overflow-hidden">
               <img
                 src={HD_VISUAL_ASSETS.udoRenovatedRoof}
-                alt="Render IA del techo renovado Galvalume con 4 paneles solares 700 W STC en Casa UDO"
+                alt="Render IA del techo renovado Galvalume con 6 paneles solares 700 W STC en 3S2P en Casa UDO"
                 width={800}
                 height={500}
                 loading="lazy"
@@ -356,10 +356,10 @@ export function ContextSection() {
             </div>
             <figcaption className="p-3.5 flex-1">
               <div className="text-[11px] font-mono-data font-semibold text-[#0284C7]">
-                Render IA · Cubierta 2S2P
+                Render IA · Cubierta 3S2P
               </div>
               <div className="text-xs font-semibold text-[#0B2239] mt-0.5">
-                Techo Renovado Galvalume + 4 × 700 W STC (529 W NOCT)
+                Techo Renovado Galvalume + 6 × 700 W STC (3S2P · 529 W NOCT)
               </div>
               <p className="text-[11px] text-[#3D566E] mt-1 leading-relaxed">
                 Reemplaza el zinc oxidado por cubierta térmica Aluzinc con rieles anodizados y tornillería AISI 316 sin concreto en suelo ABRAE.
@@ -387,7 +387,7 @@ export function ContextSection() {
                 Cuarto Técnico Cerrado con Puerta Marina y Rejillas Louver
               </div>
               <p className="text-[11px] text-[#3D566E] mt-1 leading-relaxed">
-                Resguarda el inversor 5 kW, MPPT 100 A/150 V, SPDs y batería Rack 48 V/200 Ah frente a la niebla salina.
+                Resguarda el inversor 5 kW, MPPT 100 A/150 V, SPDs y banco doble 2× Rack 48 V/200 Ah (36 h respaldo) frente a la niebla salina.
               </p>
             </figcaption>
           </figure>

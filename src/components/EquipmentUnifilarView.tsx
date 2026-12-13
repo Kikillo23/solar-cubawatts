@@ -109,7 +109,7 @@ export function EquipmentUnifilarView({
       {/* Compact 4-Metric Spec Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-0 sm:divide-x divide-[#0284C7]/15 surface-card px-5 py-4">
         <div className="sm:pr-5">
-          <div className="text-xs text-[#3D566E]">Arreglo Solar 2S2P</div>
+          <div className="text-xs text-[#3D566E]">Arreglo Solar {equipment.seriesCount}S{equipment.parallelStrings}P</div>
           <div className="mt-1 font-mono-data tabular-nums text-lg font-semibold text-[#0B2239]">
             {equipment.panelCount} × {selectedPanel.powerW} W ({panelNoctW} W NOCT)
           </div>
@@ -119,7 +119,7 @@ export function EquipmentUnifilarView({
         </div>
 
         <div className="sm:px-5">
-          <div className="text-xs text-[#3D566E]">Inversor Off-Grid 120 V</div>
+          <div className="text-xs text-[#3D566E]">Inversor Off-Grid 110/120 V</div>
           <div className="mt-1 font-mono-data tabular-nums text-lg font-semibold text-[#0B2239]">
             1 × SPI 5.000 W (48 V)
           </div>
@@ -129,7 +129,7 @@ export function EquipmentUnifilarView({
         </div>
 
         <div className="sm:px-5">
-          <div className="text-xs text-[#3D566E]">Banco LiFePO4 (10 h Respaldo)</div>
+          <div className="text-xs text-[#3D566E]">Banco LiFePO4 ({Math.round(sizing.backupHoursAvailable)} h Respaldo)</div>
           <div className="mt-1 font-mono-data tabular-nums text-lg font-semibold text-[#0B2239]">
             {equipment.batteryCount} × {equipment.batteryUnitVoltageV} V / {equipment.batteryUnitAh} Ah
           </div>
@@ -251,10 +251,10 @@ export function EquipmentUnifilarView({
             role="img"
             aria-label="Diagrama unifilar Solar Cubawatts por 3 circuitos independientes"
           >
-            {/* PV 2S2P Block */}
+            {/* PV Array Block */}
             <rect x="20" y="65" width="180" height="105" rx="8" fill="#FFFFFF" stroke="#EF4444" strokeWidth="1.8" />
             <text x="110" y="92" textAnchor="middle" fontSize="12" fontWeight="700" fill="#0B2239">
-              ARREGLO PV 2S2P
+              ARREGLO PV {equipment.seriesCount}S{equipment.parallelStrings}P
             </text>
             <text x="110" y="112" textAnchor="middle" fontSize="11" fill="#475569">
               {equipment.panelCount} × {selectedPanel.powerW} W ({panelNoctW} W NOCT)
@@ -328,7 +328,7 @@ export function EquipmentUnifilarView({
               {sizing.batteryNominalKwh.toFixed(2)} kWh ({sizing.batteryUsableKwh.toFixed(2)} útiles)
             </text>
             <text x="490" y="348" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#475569">
-              Respaldo 10 h · MCCB 125A
+              Respaldo {Math.round(sizing.backupHoursAvailable)} h · MCCB 125A
             </text>
 
             {/* SPI 5kW Inverter */}
@@ -420,7 +420,7 @@ export function EquipmentUnifilarView({
                   strokeWidth="1.6"
                 />
                 <text x="906" y="63" fontSize="11" fontWeight="700" fill={activeCircuits.C3 ? '#0B2239' : '#64748B'}>
-                  C3 · Iluminación 8 LED
+                  C3 · Iluminación 4 LED (10 W)
                 </text>
                 <text x="906" y="80" fontSize="10" fontFamily="monospace" fill={activeCircuits.C3 ? '#B45309' : '#94A3B8'}>
                   15A · AWG 14 · Muelle/Casa

@@ -23,7 +23,7 @@ const ABRAE_SPEC_MATRIX = [
   {
     item: 'Renovación de cubierta UDO',
     spec: 'Sustitución del zinc oxidado por láminas Aluzinc / Galvalume calibre 24 con rieles de aluminio anodizado',
-    reason: 'Elimina el riesgo de desprendimiento por corrosión y permite alojar los 4 paneles de 700 W STC (529 W NOCT) con ventilación.',
+    reason: 'Elimina el riesgo de desprendimiento por corrosión y permite alojar los 6 paneles de 700 W STC en arreglo 3S2P (529 W NOCT) con ventilación.',
   },
   {
     item: 'Resistencia a salinidad marina',
@@ -186,7 +186,7 @@ export function ValidationAbraeView({
             Renders Fotorealistas IA · Propuesta Renovada en Cubagua
           </h3>
           <p className="text-xs text-[#3D566E] mt-1">
-            Visualizaciones arquitectónicas de alta definición que muestran el techo renovado Galvalume con 4 × 700 W STC (529 W NOCT), sala técnica IP65, tablero de 3 circuitos, cuartos interiores y muelle con estación USB.
+            Visualizaciones arquitectónicas de alta definición que muestran el techo renovado Galvalume con 6 × 700 W STC en 3S2P (529 W NOCT), sala técnica IP65 con 2 baterías (36 h), tablero de 3 circuitos, cuartos interiores y muelle con estación USB.
           </p>
         </div>
 
